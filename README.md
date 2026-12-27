@@ -7,16 +7,30 @@ sdk: docker
 app_port: 7860
 ---
 
-# Me1ody AI Search
+# Me1ody AI Search · 带来源的 AI 搜索
 
-面向考研复试展示的 AI 搜索项目：Tavily 召回、搜索结果智能处理、本地 RAG、DeepSeek 综合回答、引用审计、离线评测和前端可解释展示。
+输入一个问题，例如「RAG 为什么要先检索再生成？」，页面会逐步展示检索结果和回答。读者可以沿着回答中的引用编号回到来源，核对原文是否支持这个结论。
+
+**体验有两种方式。** 想先了解界面和处理流程，可以按下文开启 Demo，使用预置材料和回答。想查最新资料，需要关闭 Demo，配置 Tavily 和 DeepSeek 的密钥。两种模式都可以从同一个问题开始，比较来源列表和引用。
+
+## 一次搜索经过哪些步骤
+
+1. [搜索接口](backend/app/routers/search.py) 接收问题。[来源处理](backend/app/services/source_processing.py) 清理网页文本、去除跟踪参数，并限制单个域名占据的结果数量。
+2. [向量检索](backend/app/services/vector_store.py) 从候选材料中寻找相关片段，[重排模块](backend/app/services/reranker.py) 调整证据顺序。这是检索增强生成（RAG）中为回答准备上下文的部分。
+3. [回答生成](backend/app/services/synthesis.py) 组织资料并输出回答。[流式展示组件](frontend/src/components/StreamingAnswer.vue) 让用户在回答完成前就能开始阅读。
+4. [离线评测报告](docs/evaluation_report.md) 解释了关键词覆盖、引用编号有效性等指标。编号有效只说明能找到对应来源，结论是否准确仍需对照原文。报告中的五组样例用于检查评测流程，不能据此推算真实搜索准确率。
 
 ## 本地开发
+
+首次运行需要 Python 3.11+、Node.js 和 npm。先按下文配置 `backend/.env`，再从仓库根目录分别打开两个 PowerShell 终端。创建虚拟环境和安装依赖的命令只需在首次运行或依赖变更时执行。
+
 
 后端：
 
 ```powershell
 cd backend
+python -m venv venv
+.\venv\Scripts\python.exe -m pip install -e ".[dev]"
 .\venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -24,6 +38,7 @@ cd backend
 
 ```powershell
 cd frontend
+npm ci
 npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
@@ -41,7 +56,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
 TAVILY_API_KEY=tvly-your-api-key
 DEEPSEEK_API_KEY=sk-your-api-key
 DATABASE_URL=sqlite+aiosqlite:///./me1ody.db
-CORS_ORIGINS=["http://localhost:5173"]
+CORS_ORIGINS=["http://127.0.0.1:5173","http://localhost:5173"]
 LOG_LEVEL=INFO
 APP_ENV=local
 EMBEDDING_BACKEND=sentence_transformers
@@ -112,3 +127,8 @@ Compose 会把 SQLite 数据放到 `backend-data` volume，并把 HuggingFace �
 - 前端：Vercel Static Site
 
 部署步骤见：`docs/free_deployment_no_card.md`
+
+
+## 其他公开项目
+
+[JavaWeb Travel Project](https://github.com/cottioverlook/JavaWeb-Travel-Project) 展示了 Vue、Spring Boot 和 MySQL 如何配合完成旅行查询、下单与模拟支付。
