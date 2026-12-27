@@ -13,6 +13,24 @@ app_port: 7860
 
 **体验有两种方式。** 想先了解界面和处理流程，可以按下文开启 Demo，使用预置材料和回答。想查最新资料，需要关闭 Demo，配置 Tavily 和 DeepSeek 的密钥。两种模式都可以从同一个问题开始，比较来源列表和引用。
 
+**技术栈：** FastAPI · Vue · SQLite · RAG · Tavily · DeepSeek
+
+## 系统架构概览
+
+```mermaid
+flowchart LR
+  U["Vue 搜索界面"] --> A["FastAPI 搜索接口"]
+  A --> B["网页检索 / Demo 来源"]
+  B --> C["来源清洗与去重"]
+  C --> D["向量检索与重排"]
+  D --> E["回答生成与引用审计"]
+  E --> F["流式回答及来源"]
+  E --> H[("SQLite 会话历史")]
+  F --> U
+```
+
+重点是从用户问题到可回溯的引用，而非仅展示模型回答。Demo 使用预置来源和回答。
+
 ## 一次搜索经过哪些步骤
 
 1. [搜索接口](backend/app/routers/search.py) 接收问题。[来源处理](backend/app/services/source_processing.py) 清理网页文本、去除跟踪参数，并限制单个域名占据的结果数量。
