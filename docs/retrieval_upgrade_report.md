@@ -57,3 +57,9 @@ python scripts/evaluate_retrieval.py --output evals/retrieval_results.json
 见 [README](../README.md)。从 backend 运行 `python -m pytest -q` 与 `python -m ruff check app scripts tests`。安装前端锁定依赖后从 frontend 执行 `npm run build` 和 `npm run test:e2e`。Windows 默认使用已装 Edge；其他系统安装 Playwright Chromium（`npx playwright install chromium`，按提示安装系统依赖），可设置 `PLAYWRIGHT_CHANNEL=chromium`。如果后端依赖在虚拟环境，通过 `ME1ODY_TEST_PYTHON` 指定该 Python 的绝对路径或激活环境后运行。测试自动启动独立的 18127 / 15127 本机端口及临时 Demo 数据库，可通过 `ME1ODY_TEST_BACKEND_PORT` 与 `ME1ODY_TEST_FRONTEND_PORT` 调整；本地生成的 `.me1ody-e2e-*.db`、报告和图片不包含真实用户数据，默认不进入 Git。前端截图也可按测试生成。
 
 尚未验证线上部署、真实 API 服务、语义模型回归、移动端实机或生产负载。未使用真实 API Key，未发生模型费用。
+
+## 前端依赖安全补丁（单独提交）
+
+推送后 GitHub 提示 main 有 12 条开放的 Dependabot 告警（1 critical、2 high、5 moderate、4 low）。读取告警的明确依赖范围后，本分支将 Vite 更新至 6.4.6、DOMPurify 至 3.5.0、source-map-js 至 1.2.2，并依照现有 Dependabot 修复方案将仅开发期的 vue-tsc 升至 3.4.1，消除旧版 minimatch/brace-expansion 传递依赖（brace-expansion override 同时更新到 2.1.7）。官方 npm 安全咨询另外指出 Vue 3.5.34 及其服务端渲染包范围存在高危告警，采用同主版本修复 Vue 3.5.42。
+
+最终锁文件经 `npm ci --no-audit --no-fund` 干净重装、Vue / TS 生产构建及上述 Playwright **5/5** 重新验收通过（27.1 秒，实际本机离线后端和 Windows Edge）。`npm audit --registry=https://registry.npmjs.org` 官方咨询返回 **0 个已知前端依赖漏洞**（critical、高、中、低均 0）。这只是当时依赖咨询库的结果，不意味着整体系统已安全审计；main 未合并，GitHub 的默认分支告警仍保留，后端 Python 依赖未做联网漏洞审计。
