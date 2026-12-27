@@ -1,3 +1,5 @@
+from threading import Lock
+
 from sentence_transformers import CrossEncoder
 
 
@@ -15,6 +17,7 @@ class RerankerService:
     def __init__(self, model_name: str = "BAAI/bge-reranker-base"):
         # 首次加载会自动下载模型
         self.model = CrossEncoder(model_name)
+        self._lock = Lock()
 
     def rerank(
         self,
@@ -39,7 +42,8 @@ class RerankerService:
         pairs = [(query, doc["text"]) for doc in documents]
 
         # Cross-Encoder 打分
-        scores = self.model.predict(pairs)
+        with self._lock:
+            scores = self.model.predict(pairs)
 
         # 将分数附加到文档上
         scored_docs = []

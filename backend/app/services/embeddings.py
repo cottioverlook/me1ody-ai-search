@@ -1,5 +1,7 @@
 import hashlib
 import os
+from collections import OrderedDict
+from threading import RLock
 
 import numpy as np
 
@@ -27,7 +29,9 @@ class EmbeddingService:
                 from sentence_transformers import SentenceTransformer as _SentenceTransformer
                 SentenceTransformer = _SentenceTransformer
             self.model = SentenceTransformer(model_name)
-        self._cache: dict[str, np.ndarray] = {}
+        self._cache: OrderedDict[str, np.ndarray] = OrderedDict()
+        self._lock = RLock()
+        self.cache_limit = 2048
 
     def encode(self, texts: list[str], normalize: bool = True) -> np.ndarray:
         """批量编码文本为向量。
@@ -39,6 +43,10 @@ class EmbeddingService:
         Returns:
             shape=(n, dim) 的 numpy 数组
         """
+        with self._lock:
+            return self._encode(texts, normalize)
+
+    def _encode(self, texts: list[str], normalize: bool) -> np.ndarray:
         if not texts:
             return np.empty((0, 0), dtype=np.float32)
 
@@ -51,6 +59,7 @@ class EmbeddingService:
             cache_key = self._get_cache_key(text, normalize)
             if cache_key in self._cache:
                 results[i] = self._cache[cache_key]
+                self._cache.move_to_end(cache_key)
             else:
                 uncached_indices.append(i)
                 uncached_texts.append(text)
@@ -72,6 +81,9 @@ class EmbeddingService:
                 vector = embeddings[j]
                 cache_key = self._get_cache_key(text, normalize)
                 self._cache[cache_key] = vector
+                self._cache.move_to_end(cache_key)
+                while len(self._cache) > self.cache_limit:
+                    self._cache.popitem(last=False)
                 results[original_index] = vector
 
         # 按原始顺序排列

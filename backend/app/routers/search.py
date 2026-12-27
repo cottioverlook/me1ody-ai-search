@@ -1,4 +1,5 @@
 import logging
+from threading import Lock
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
@@ -23,27 +24,33 @@ deepseek = DemoDeepseekService() if settings.demo_mode else None
 
 # RAG 服务：首次请求时延迟加载（模型下载需要时间）
 _embedding: EmbeddingService | None = None
+_embedding_lock = Lock()
+_reranker_lock = Lock()
 _reranker = None  # RerankerService 或 None（加载失败时降级）
 
 
 def _get_embedding() -> EmbeddingService:
     global _embedding
-    if _embedding is None:
-        _embedding = EmbeddingService(backend="hash") if settings.demo_mode else EmbeddingService()
-    return _embedding
+    with _embedding_lock:
+        if _embedding is None:
+            _embedding = EmbeddingService(backend="hash" if settings.demo_mode else settings.embedding_backend)
+        return _embedding
 
 
 def _get_reranker():
     global _reranker
-    if _reranker is None:
-        try:
-            from app.services.reranker import RerankerService
-            _reranker = RerankerService()
-            logger.info("RerankerService loaded successfully")
-        except Exception as e:
-            logger.warning(f"RerankerService failed to load, skipping rerank: {e}")
-            _reranker = False  # 标记为已尝试加载
-    return _reranker if _reranker is not False else None
+    if settings.demo_mode or settings.embedding_backend == "hash" or not settings.rerank_enabled:
+        return None
+    with _reranker_lock:
+        if _reranker is None:
+            try:
+                from app.services.reranker import RerankerService
+                _reranker = RerankerService()
+                logger.info("RerankerService loaded successfully")
+            except Exception:
+                logger.warning("RerankerService failed to load, skipping rerank")
+                _reranker = False  # 标记为已尝试加载
+        return _reranker if _reranker is not False else None
 
 
 def _get_tavily():
@@ -94,6 +101,7 @@ async def search(request: SearchRequest, http_request: Request, db: AsyncSession
             db_session=db,
             embedding=_get_embedding,
             reranker=_get_reranker,
+            retrieval_strategy=request.retrieval_strategy,
             user_id=user_id,
         ),
         media_type="text/event-stream",

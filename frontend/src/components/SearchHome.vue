@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import type { RetrievalStrategy } from '../types'
 import SearchBar from './SearchBar.vue'
 
 const router = useRouter()
+const strategy = ref<RetrievalStrategy>("hybrid")
 
 function handleSearch(query: string) {
-  router.push({ path: '/search', query: { q: query } })
+  router.push({ path: '/search', query: { q: query, strategy: strategy.value } })
 }
 </script>
 
@@ -21,18 +24,26 @@ function handleSearch(query: string) {
       <h1 class="text-5xl font-bold mb-3 bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
         Me1ody
       </h1>
-      <p class="text-lg text-gray-400">AI 驱动的智能搜索引擎 &middot; 像 Perplexity 一样搜索</p>
+      <p class="text-lg text-gray-400">证据驱动的 AI 搜索 &middot; 比较混合检索与引用来源</p>
     </div>
 
     <SearchBar @search="handleSearch" />
+    <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-2 text-sm text-gray-400">
+      <label for="home-retrieval-strategy">检索策略</label>
+      <select id="home-retrieval-strategy" v-model="strategy"
+        class="rounded-lg border border-gray-700 bg-gray-900 px-3 py-1.5 text-gray-200">
+        <option value="hybrid">混合（推荐）</option>
+        <option value="lexical">BM25 关键词</option>
+        <option value="dense">向量检索</option>
+      </select>
+    </div>
 
     <div class="mt-10 flex flex-wrap gap-3 justify-center max-w-2xl">
       <button
         v-for="hint in [
           '什么是量子计算',
-          '2026 年 AI 发展趋势',
-          '如何学习 Rust 编程',
-          'LangChain vs LlamaIndex 对比',
+          'RAG 检索增强生成是什么',
+          'Me1ody Demo 如何工作',
           'React Server Components 工作原理',
         ]"
         :key="hint"
@@ -44,7 +55,7 @@ function handleSearch(query: string) {
     </div>
 
     <div class="mt-16 text-center text-xs text-gray-600">
-      <p>由 DeepSeek V4 + Tavily Search + LangChain 驱动</p>
+      <p>BM25 + 向量融合 · 正式模式使用 Tavily / DeepSeek；Demo 无外部 API</p>
     </div>
   </div>
 </template>

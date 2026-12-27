@@ -260,6 +260,9 @@ def test_search_pipeline_emits_reranked_sources_before_answer():
         "invalid_citations": [],
         "valid": True,
         "source_count": 1,
+        "cited_source_ids": [1],
+        "coverage_units": 1,
+        "covered_units": 1,
     }) in events
 
 
@@ -297,6 +300,9 @@ def test_search_pipeline_appends_notice_when_answer_lacks_citations():
         "invalid_citations": [],
         "valid": False,
         "source_count": 1,
+        "cited_source_ids": [],
+        "coverage_units": 1,
+        "covered_units": 0,
     }) in events
 
 

@@ -1,5 +1,7 @@
 from langchain_tavily import TavilySearch
 
+from app.services.source_processing import _relevance
+
 MAX_RAG_CONTENT_CHARS = 3000
 MAX_SNIPPET_CHARS = 500
 DEFAULT_MAX_RESULTS = 5
@@ -42,33 +44,41 @@ class TavilyService:
         if isinstance(result, str):
             try:
                 data = json.loads(result)
-            except json.JSONDecodeError:
-                return []
+            except json.JSONDecodeError as exc:
+                raise RuntimeError("Search provider returned invalid JSON") from exc
         else:
             data = result
         if isinstance(data, dict) and data.get("error"):
             raise RuntimeError(f"Tavily search failed: {data['error']}")
 
-        sources = []
-        seen_urls: set[str] = set()
-        for r in (data.get("results") if isinstance(data, dict) else data) or []:
-            url = r.get("url", "")
-            if url and url in seen_urls:
+        by_url: dict[str, dict] = {}
+        rows = data.get("results") if isinstance(data, dict) else data
+        if not isinstance(rows, list):
+            raise RuntimeError("Search provider returned unexpected results")
+        for r in rows:
+            if not isinstance(r, dict):
                 continue
-            seen_urls.add(url)
+            url = r.get("url", "")
+            if not isinstance(url, str) or not url:
+                continue
 
             content = (
                 r.get("raw_content")
                 or r.get("content")
                 or r.get("snippet")
                 or ""
-            ).strip()
-            sources.append({
+            )
+            if not isinstance(content, str):
+                continue
+            content = content.strip()
+            candidate = {
                 "title": r.get("title", ""),
                 "url": url,
                 "snippet": content[:MAX_SNIPPET_CHARS],
                 "content": content[:MAX_RAG_CONTENT_CHARS],
                 "score": r.get("score", 0),
-            })
+            }
+            if url not in by_url or _relevance(candidate) > _relevance(by_url[url]):
+                by_url[url] = candidate
 
-        return sources
+        return list(by_url.values())

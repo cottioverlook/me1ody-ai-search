@@ -29,6 +29,7 @@ class Message(Base):
     role: Mapped[str] = mapped_column(sa.String, nullable=False)
     content: Mapped[str] = mapped_column(sa.Text, nullable=False)
     sources: Mapped[str | None] = mapped_column(sa.Text, nullable=True)
+    diagnostics: Mapped[str | None] = mapped_column(sa.Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(sa.DateTime, server_default=sa.func.now())
 
 
@@ -60,5 +61,10 @@ async def ensure_schema_columns(engine):
                 sync_conn.exec_driver_sql(
                     "ALTER TABLE conversations ADD COLUMN is_favorite BOOLEAN NOT NULL DEFAULT 0"
                 )
+
+            if "messages" in inspector.get_table_names():
+                message_columns = {column["name"] for column in inspector.get_columns("messages")}
+                if "diagnostics" not in message_columns:
+                    sync_conn.exec_driver_sql("ALTER TABLE messages ADD COLUMN diagnostics TEXT")
 
         await conn.run_sync(migrate)

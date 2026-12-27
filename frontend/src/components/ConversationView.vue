@@ -13,7 +13,7 @@ import {
   fetchSharedConversation,
   setConversationFavorite,
 } from '../services/api'
-import type { CitationAudit, Conversation, PipelineStep, Source, Message } from '../types'
+import type { CitationAudit, Conversation, PipelineStep, RetrievalReport, RetrievalStrategy, Source, Message } from '../types'
 
 const route = useRoute()
 const router = useRouter()
@@ -24,6 +24,7 @@ interface ConversationTurn {
   sources: Source[]
   followUps: string[]
   citationAudit?: CitationAudit | null
+  retrieval?: RetrievalReport | null
   pipelineSteps?: PipelineStep[]
 }
 
@@ -33,12 +34,18 @@ const shareId = ref<string | null>(null)
 const isFavorite = ref(false)
 const statusMessage = ref('')
 const isSharedView = ref(false)
+const strategy = ref<RetrievalStrategy>("hybrid")
+
+function routeStrategy(value: unknown): RetrievalStrategy {
+  return value === 'lexical' || value === 'dense' ? value : 'hybrid'
+}
 
 const {
   answer,
   sources,
   followUps,
   citationAudit,
+  retrieval,
   pipelineSteps,
   isStreaming,
   isWaiting,
@@ -55,6 +62,11 @@ function scrollToBottom() {
 }
 
 async function handleSearch(query: string) {
+  if (isStreaming.value) return
+  if (isSharedView.value) {
+    router.push({ path: '/search', query: { q: query } })
+    return
+  }
   if (!conversationId.value) {
     turns.value = []
   }
@@ -62,7 +74,7 @@ async function handleSearch(query: string) {
   turns.value.push({ query, answer: '', sources: [], followUps: [], citationAudit: null, pipelineSteps: [] })
   scrollToBottom()
 
-  await search(query, conversationId.value)
+  await search(query, conversationId.value, strategy.value)
   conversationId.value = streamConvId.value
   if (conversationId.value) {
     try {
@@ -77,6 +89,7 @@ async function handleSearch(query: string) {
   last.sources = [...sources.value]
   last.followUps = [...followUps.value]
   last.citationAudit = citationAudit.value
+  last.retrieval = retrieval.value
   last.pipelineSteps = [...pipelineSteps.value]
   scrollToBottom()
 
@@ -118,7 +131,8 @@ function applyConversation(data: Conversation) {
           answer: assistant?.content || '',
           sources: (assistant?.sources as Source[]) || [],
           followUps: [],
-          citationAudit: null,
+          citationAudit: assistant?.diagnostics?.citation_audit || null,
+          retrieval: assistant?.diagnostics?.retrieval || null,
           pipelineSteps: [],
         })
         if (assistant) i++
@@ -132,13 +146,20 @@ onMounted(() => {
   const q = route.query.q as string
   if (shared) loadSharedConversation(shared)
   else if (id) loadConversation(id)
-  else if (q) handleSearch(q)
+  else if (q) {
+    strategy.value = routeStrategy(route.query.strategy)
+    handleSearch(q)
+  }
 })
 
 watch(() => route.query.q, (newQ) => {
   if (newQ && typeof newQ === 'string') {
     conversationId.value = null
+    shareId.value = null
+    isSharedView.value = false
+    isFavorite.value = false
     turns.value = []
+    strategy.value = routeStrategy(route.query.strategy)
     handleSearch(newQ)
   }
 })
@@ -157,6 +178,10 @@ function displayFollowUps(turn: ConversationTurn, index: number): string[] {
 
 function displayAudit(turn: ConversationTurn, index: number): CitationAudit | null | undefined {
   return index === turns.value.length - 1 && isStreaming.value ? citationAudit.value : turn.citationAudit
+}
+
+function displayRetrieval(turn: ConversationTurn, index: number) {
+  return index === turns.value.length - 1 && isStreaming.value ? retrieval.value : turn.retrieval
 }
 
 function displaySteps(turn: ConversationTurn, index: number): PipelineStep[] {
@@ -226,7 +251,17 @@ function regenerate(turn: ConversationTurn) {
   <div class="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
     <!-- Sticky search bar -->
     <div class="sticky top-14 z-40 bg-gray-950/90 backdrop-blur-md py-4 -mx-4 px-4">
-      <SearchBar compact @search="handleSearch" />
+      <SearchBar compact :disabled="isStreaming" @search="handleSearch" />
+      <div v-if="!isSharedView" class="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-400">
+        <label for="retrieval-strategy">检索策略</label>
+        <select id="retrieval-strategy" v-model="strategy" :disabled="isStreaming"
+          class="rounded-lg border border-gray-700 bg-gray-900 px-2 py-1 text-gray-200 disabled:opacity-50">
+          <option value="hybrid">混合（推荐）</option>
+          <option value="lexical">BM25 关键词</option>
+          <option value="dense">向量检索</option>
+        </select>
+        <span>用同一问题比较来源与检索链路；排名不是事实正确率。</span>
+      </div>
     </div>
 
     <!-- Error -->
@@ -293,9 +328,10 @@ function regenerate(turn: ConversationTurn) {
         </div>
 
         <PipelineStatus
-          v-if="i === turns.length - 1 && (isStreaming || displaySteps(turn, i).length > 0)"
+          v-if="(i === turns.length - 1 && isStreaming) || displaySteps(turn, i).length > 0 || displayAudit(turn, i) || displayRetrieval(turn, i)"
           :steps="displaySteps(turn, i)"
           :audit="displayAudit(turn, i)"
+          :retrieval="displayRetrieval(turn, i)"
         />
 
         <!-- AI Answer section -->
@@ -336,7 +372,7 @@ function regenerate(turn: ConversationTurn) {
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
             </svg>
-            <span class="text-sm font-medium text-gray-400">搜索结果</span>
+            <span class="text-sm font-medium text-gray-400">检索证据</span>
             <span class="text-xs text-gray-600">({{ displaySources(turn, i).length }})</span>
           </div>
           <div class="space-y-3">

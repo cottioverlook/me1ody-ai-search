@@ -16,16 +16,6 @@ TRACKING_PARAMS = {
     "ved",
 }
 
-TRUSTED_DOMAIN_HINTS = (
-    ".edu",
-    ".gov",
-    ".org",
-    "wikipedia.org",
-    "arxiv.org",
-    "github.com",
-    "docs.",
-)
-
 SOURCE_TYPES = {
     "official": "官方/文档",
     "academic": "学术资料",
@@ -40,6 +30,8 @@ SOURCE_TYPES = {
 
 def clean_text(text: str) -> str:
     """Normalize source text before chunking and prompt construction."""
+    if not isinstance(text, str):
+        return ""
     text = re.sub(r"!\[[^\]]*]\([^)]+\)", "", text)
     text = re.sub(r"\s+", " ", text or "")
     return text.strip()
@@ -94,11 +86,17 @@ def _overlap_score(query: str, text: str) -> float:
     return matched / len(terms)
 
 
+def _is_host(host: str, domain: str) -> bool:
+    return host == domain or host.endswith("." + domain)
+
+
 def _domain_score(url: str, source_type: str) -> float:
-    host = urlparse(url).netloc.lower()
+    host = (urlparse(url).hostname or "").lower()
     if source_type in {"official", "academic"}:
         return 1.0
-    if any(hint in host for hint in TRUSTED_DOMAIN_HINTS):
+    if host.endswith((".edu", ".gov", ".org", ".edu.cn", ".gov.cn")) or any(
+        _is_host(host, domain) for domain in ("wikipedia.org", "arxiv.org", "github.com")
+    ):
         return 0.9
     if source_type in {"encyclopedia", "code"}:
         return 0.8
@@ -110,12 +108,12 @@ def _domain_score(url: str, source_type: str) -> float:
 def classify_source(url: str) -> str:
     """Classify source type from domain/path for explainable ranking."""
     parsed = urlparse(url)
-    host = parsed.netloc.lower()
+    host = (parsed.hostname or "").lower()
     path = parsed.path.lower()
 
     if not host:
         return "general"
-    if host.endswith(".edu") or host.endswith(".edu.cn") or "arxiv.org" in host:
+    if host.endswith(".edu") or host.endswith(".edu.cn") or _is_host(host, "arxiv.org"):
         return "academic"
     if host.endswith(".gov") or host.endswith(".gov.cn"):
         return "official"
@@ -123,19 +121,19 @@ def classify_source(url: str) -> str:
         host.startswith("docs.")
         or ".docs." in host
         or "developer." in host
-        or "learn.microsoft.com" in host
-        or "docs.python.org" in host
+        or _is_host(host, "learn.microsoft.com")
+        or _is_host(host, "docs.python.org")
         or "/docs" in path
         or "/documentation" in path
     ):
         return "official"
-    if "wikipedia.org" in host or "baike.baidu.com" in host:
+    if _is_host(host, "wikipedia.org") or _is_host(host, "baike.baidu.com"):
         return "encyclopedia"
-    if "github.com" in host or "gitlab.com" in host:
+    if _is_host(host, "github.com") or _is_host(host, "gitlab.com"):
         return "code"
-    if any(domain in host for domain in ("stackoverflow.com", "zhihu.com", "reddit.com", "segmentfault.com")):
+    if any(_is_host(host, domain) for domain in ("stackoverflow.com", "zhihu.com", "reddit.com", "segmentfault.com")):
         return "community"
-    if any(domain in host for domain in ("news", "36kr.com", "thepaper.cn", "cnn.com", "bbc.com")):
+    if host.startswith("news.") or any(_is_host(host, domain) for domain in ("36kr.com", "thepaper.cn", "cnn.com", "bbc.com")):
         return "news"
     if any(token in host or token in path for token in ("blog", "medium.com", "dev.to")):
         return "blog"
@@ -201,6 +199,8 @@ def process_sources(query: str, sources: list[dict], limit: int = 8) -> list[dic
     seen_content: set[str] = set()
 
     for source in sources:
+        if not isinstance(source, dict):
+            continue
         content = clean_text(source.get("content") or source.get("snippet") or "")
         snippet = clean_text(source.get("snippet") or content)
         if len(content) < 20 and len(snippet) < 20:
@@ -213,6 +213,8 @@ def process_sources(query: str, sources: list[dict], limit: int = 8) -> list[dic
         normalized = {
             **source,
             "url": canonical_url,
+            "title": clean_text(source.get("title") or "")[:200],
+            "score": _relevance(source),
             "snippet": snippet[:500],
             "content": content,
         }

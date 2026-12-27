@@ -11,3 +11,8 @@ dist/
 *.egg-info/
 
 .firecrawl/
+
+# Local offline browser acceptance artifacts
+frontend/test-results/
+frontend/playwright-report/
+backend/.me1ody-e2e-*.db*

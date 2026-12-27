@@ -14,10 +14,15 @@ function getDomain(url: string): string {
   }
 }
 
+function safeUrl(value: string): string {
+  try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) ? url.toString() : '#' }
+  catch { return '#' }
+}
+
 function qualityText(label?: Source['quality_label']): string {
-  if (label === 'high') return '高可信'
-  if (label === 'low') return '待核验'
-  return '中可信'
+  if (label === 'high') return '排序高'
+  if (label === 'low') return '排序低'
+  return '排序中'
 }
 
 function qualityClass(label?: Source['quality_label']): string {
@@ -29,7 +34,7 @@ function qualityClass(label?: Source['quality_label']): string {
 
 <template>
   <a
-    :href="source.url"
+    :href="safeUrl(source.url)"
     target="_blank"
     rel="noopener noreferrer"
     class="block p-4 rounded-xl border border-gray-800 bg-gray-900/30 hover:border-gray-600 hover:bg-gray-800/50 transition-all group"
@@ -53,11 +58,16 @@ function qualityClass(label?: Source['quality_label']): string {
             {{ getDomain(source.url) }}
           </span>
           <span
-            v-if="source.quality_score !== undefined"
+            v-if="source.quality_score != null"
             class="inline-flex h-5 items-center rounded border px-1.5 text-[11px]"
+            title="来源排序启发式分数，不是可信度概率"
             :class="qualityClass(source.quality_label)"
           >
             {{ qualityText(source.quality_label) }} {{ Math.round(source.quality_score * 100) }}
+          </span>
+          <span v-if="source.retrieval_method" class="inline-flex h-5 items-center rounded border border-cyan-800/70 bg-cyan-500/10 px-1.5 text-[11px] text-cyan-300"
+            title="命中通道用于排序，不代表事实可靠性">
+            {{ source.retrieval_method === 'hybrid' ? '关键词＋向量' : source.retrieval_method === 'lexical' ? '关键词' : '向量' }}
           </span>
           <span
             v-if="source.source_type_label"
@@ -66,7 +76,7 @@ function qualityClass(label?: Source['quality_label']): string {
             {{ source.source_type_label }}
           </span>
         </div>
-        <div class="text-sm text-gray-400 mt-2 line-clamp-2 leading-relaxed">{{ source.snippet }}</div>
+        <div class="text-sm text-gray-400 mt-2 leading-relaxed whitespace-pre-wrap break-words">{{ source.snippet }}</div>
       </div>
     </div>
   </a>

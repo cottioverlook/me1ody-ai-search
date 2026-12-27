@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { CitationAudit, PipelineStep } from '../types'
+import type { CitationAudit, PipelineStep, RetrievalReport } from '../types'
 
 defineProps<{
   steps: PipelineStep[]
   audit?: CitationAudit | null
+  retrieval?: RetrievalReport | null
 }>()
 
 function stepClass(status: PipelineStep['status']): string {
@@ -34,11 +35,11 @@ function durationText(duration?: number): string {
         class="text-xs px-2 py-1 rounded border"
         :class="audit.valid ? 'border-emerald-700/70 bg-emerald-500/10 text-emerald-300' : 'border-amber-700/70 bg-amber-500/10 text-amber-300'"
       >
-        {{ audit.valid ? '引用通过' : '需核对引用' }}
+        {{ audit.valid ? '编号有效 · 尚需核实事实' : '需核对引用' }}
       </span>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+    <div v-if="steps.length" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
       <div
         v-for="step in steps"
         :key="step.stage"
@@ -53,12 +54,29 @@ function durationText(duration?: number): string {
       </div>
     </div>
 
-    <div v-if="audit" class="mt-3 text-xs text-gray-500">
+    <div v-if="retrieval" class="mt-3 rounded-lg border border-gray-800 p-3 text-xs text-gray-400">
+      <div class="font-medium text-gray-200 mb-2">检索诊断 · {{ retrieval.strategy === 'hybrid' ? 'RRF 混合排序' : retrieval.strategy === 'lexical' ? 'BM25' : '向量' }}</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div>原始片段 <b class="text-gray-200">{{ retrieval.chunk_count }}</b></div>
+        <div>关键词命中 <b class="text-gray-200">{{ retrieval.lexical_count }}</b></div>
+        <div>向量正分 <b class="text-gray-200">{{ retrieval.dense_count }}</b></div>
+        <div>入选来源 <b class="text-gray-200">{{ retrieval.source_count }}</b></div>
+      </div>
+      <p class="mt-2">候选 {{ retrieval.candidate_count }} · {{ retrieval.reranked ? '已执行学习精排' : '未执行学习精排' }}
+        <span v-if="retrieval.dense_unavailable" class="text-amber-300"> · 向量服务不可用</span>
+        <span v-if="retrieval.hash_guard" class="text-amber-300"> · 哈希向量缺乏关键词支持，未采用</span>
+      </p>
+    </div>
+    <div v-if="audit" class="mt-3 text-xs text-gray-400">
       来源数 {{ audit.source_count }} ·
       {{ audit.has_citations ? '已检测到引用' : '未检测到引用' }}
+      <span v-if="audit.coverage_units !== undefined">
+        · 正文行引用覆盖 {{ audit.covered_units }}/{{ audit.coverage_units }}
+      </span>
       <span v-if="audit.invalid_citations.length > 0">
         · 异常引用 {{ audit.invalid_citations.map((num) => `[${num}]`).join(' ') }}
       </span>
+      <p class="mt-1 text-gray-500">这里只核查编号和引用覆盖，不判断来源能否证明每条陈述。</p>
     </div>
   </div>
 </template>

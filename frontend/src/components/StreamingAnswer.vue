@@ -38,16 +38,6 @@ const renderedHtml = computed(() => {
   return DOMPurify.sanitize(raw)
 })
 
-function escapeHtmlAttribute(value: string): string {
-  return value.replace(/[&"'<>]/g, (character) => ({
-    '&': '&amp;',
-    '"': '&quot;',
-    "'": '&#39;',
-    '<': '&lt;',
-    '>': '&gt;',
-  })[character]!)
-}
-
 function safeCitationUrl(value: string): string {
   try {
     const url = new URL(value)
@@ -59,19 +49,36 @@ function safeCitationUrl(value: string): string {
 
 const processedHtml = computed(() => {
   if (!renderedHtml.value || !props.sources.length) return renderedHtml.value
-  const withCitations = renderedHtml.value.replace(
-    /\[(\d+)\]/g,
-    (_, num) => {
-      const idx = parseInt(num) - 1
-      if (idx >= 0 && idx < props.sources.length) {
-        const url = escapeHtmlAttribute(safeCitationUrl(props.sources[idx].url))
-        const title = escapeHtmlAttribute(props.sources[idx].title)
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="citation-link" title="${title}">[${num}]</a>`
+  const doc = new DOMParser().parseFromString(renderedHtml.value, 'text/html')
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT)
+  const eligible: Text[] = []
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text
+    if (!node.parentElement?.closest('a, pre, code') && /\[\d{1,6}\]/.test(node.data)) eligible.push(node)
+  }
+  for (const node of eligible) {
+    const fragment = doc.createDocumentFragment()
+    let position = 0
+    for (const match of node.data.matchAll(/\[(\d{1,6})\]/g)) {
+      const index = match.index!
+      fragment.append(doc.createTextNode(node.data.slice(position, index)))
+      const source = props.sources[Number(match[1]) - 1]
+      const link = doc.createElement(source ? 'a' : 'span')
+      link.className = 'citation-link'
+      link.textContent = match[0]
+      if (source && link instanceof HTMLAnchorElement) {
+        link.href = safeCitationUrl(source.url)
+        link.target = '_blank'
+        link.rel = 'noopener noreferrer'
+        link.title = source.title
       }
-      return `<span class="citation-link">[${num}]</span>`
+      fragment.append(link)
+      position = index + match[0].length
     }
-  )
-  return DOMPurify.sanitize(withCitations)
+    fragment.append(doc.createTextNode(node.data.slice(position)))
+    node.parentNode?.replaceChild(fragment, node)
+  }
+  return DOMPurify.sanitize(doc.body.innerHTML)
 })
 
 watch(processedHtml, () => {

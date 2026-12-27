@@ -22,7 +22,7 @@ flowchart LR
   U["Vue 搜索界面"] --> A["FastAPI 搜索接口"]
   A --> B["网页检索 / Demo 来源"]
   B --> C["来源清洗与去重"]
-  C --> D["向量检索与重排"]
+  C --> D["BM25 + FAISS RRF 混合检索"]
   D --> E["回答生成与引用审计"]
   E --> F["流式回答及来源"]
   E --> H[("SQLite 会话历史")]
@@ -34,7 +34,7 @@ flowchart LR
 ## 一次搜索经过哪些步骤
 
 1. [搜索接口](backend/app/routers/search.py) 接收问题。[来源处理](backend/app/services/source_processing.py) 清理网页文本、去除跟踪参数，并限制单个域名占据的结果数量。
-2. [向量检索](backend/app/services/vector_store.py) 从候选材料中寻找相关片段，[重排模块](backend/app/services/reranker.py) 调整证据顺序。这是检索增强生成（RAG）中为回答准备上下文的部分。
+2. [BM25 与 RRF 混合检索](backend/app/services/hybrid_retrieval.py) 合并关键词与 [FAISS 向量检索](backend/app/services/vector_store.py) 两路结果，[重排模块](backend/app/services/reranker.py) 调整证据顺序。这是检索增强生成（RAG）中为回答准备上下文的部分。
 3. [回答生成](backend/app/services/synthesis.py) 组织资料并输出回答。[流式展示组件](frontend/src/components/StreamingAnswer.vue) 让用户在回答完成前就能开始阅读。
 4. [离线评测报告](docs/evaluation_report.md) 解释了关键词覆盖、引用编号有效性等指标。编号有效只说明能找到对应来源，结论是否准确仍需对照原文。报告中的五组样例用于检查评测流程，不能据此推算真实搜索准确率。
 
@@ -78,6 +78,7 @@ CORS_ORIGINS=["http://127.0.0.1:5173","http://localhost:5173"]
 LOG_LEVEL=INFO
 APP_ENV=local
 EMBEDDING_BACKEND=sentence_transformers
+RERANK_ENABLED=true
 DEMO_MODE=false
 SESSION_SECRET=replace-with-a-random-secret-at-least-32-bytes
 ```
@@ -93,7 +94,15 @@ DEMO_MODE=true
 EMBEDDING_BACKEND=hash
 ```
 
-Demo 模式会使用本地预置来源和预置回答，完整跑通搜索召回、结果处理、RAG、流式回答、引用审计和历史保存流程，但不会消耗 Tavily / DeepSeek API 额度。
+Demo 模式使用本地双语预置来源并展示检索片段，不冒充实时模型生成。支持 RAG、量子计算、React Server Components、Me1ody Demo；超出覆盖范围时返回来源不足提示。完整流程不消耗 Tavily / DeepSeek API 额度，也不会尝试下载精排模型。
+
+## 实验式搜索与证据核查
+
+- 搜索后可选择「混合 / BM25 / 向量」策略，用相同问题比较关键词命中、向量正分、候选与最终来源。
+- 默认混合策略用倒数排名融合（RRF）合并 BM25 与 FAISS 候选。向量服务失败时保留关键词结果；轻量 hash 向量不具备语义理解能力，混合模式在无关键词支持时不会仅凭哈希碰撞提供来源。
+- 引用审计分开报告编号范围、正文行覆盖率和引用来源。页面标注不代表事实正确，也不宣称已校准可信度；请沿引用核对原文。
+- 新检索诊断保存在当前匿名会话的本地数据库中，刷新后仍可查看；旧记录保留，旧库启动时自动添加可空的诊断字段。
+- 评测采用独立于 Demo 预置问答的固定合成双语语料，支持四种检索算法对照；详见 [检索升级评测报告](docs/retrieval_upgrade_report.md)。
 
 ## 验收命令
 
@@ -101,10 +110,14 @@ Demo 模式会使用本地预置来源和预置回答，完整跑通搜索召回
 cd backend
 .\venv\Scripts\python.exe -m pytest -q
 .\venv\Scripts\python.exe scripts\evaluate_demo.py
+.\venv\Scripts\python.exe scripts\evaluate_retrieval.py
 .\venv\Scripts\python.exe -m compileall -q app scripts
 
 cd ..\frontend
 npm run build
+# E2E 需让 Playwright 使用已安装后端依赖的虚拟环境 Python
+$env:ME1ODY_TEST_PYTHON = (Resolve-Path ..\backend\venv\Scripts\python.exe).Path
+npm run test:e2e
 ```
 
 ## Docker Compose

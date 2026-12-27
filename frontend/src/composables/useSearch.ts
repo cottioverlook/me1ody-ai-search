@@ -1,11 +1,12 @@
 import { ref } from 'vue'
-import type { CitationAudit, PipelineStage, PipelineStep, Source } from '../types'
+import type { CitationAudit, PipelineStage, PipelineStep, RetrievalReport, RetrievalStrategy, Source } from '../types'
 import { apiHeaders, apiUrl } from '../services/api'
+import { SseParser, type SseFrame } from '../services/sse'
 
 const DEFAULT_STEPS: PipelineStep[] = [
   { stage: 'search', label: 'Tavily 搜索召回', status: 'pending' },
   { stage: 'process', label: '结果清洗与质量评分', status: 'pending' },
-  { stage: 'rag', label: '向量检索与重排序', status: 'pending' },
+  { stage: 'rag', label: '混合检索与重排序', status: 'pending' },
   { stage: 'answer', label: 'DeepSeek 综合生成', status: 'pending' },
   { stage: 'audit', label: '引用审计', status: 'pending' },
 ]
@@ -19,6 +20,7 @@ export function useSearch() {
   const sources = ref<Source[]>([])
   const followUps = ref<string[]>([])
   const citationAudit = ref<CitationAudit | null>(null)
+  const retrieval = ref<RetrievalReport | null>(null)
   const pipelineSteps = ref<PipelineStep[]>(createDefaultSteps())
   const isStreaming = ref(false)
   const isWaiting = ref(false)
@@ -40,27 +42,31 @@ export function useSearch() {
     })
   }
 
-  async function search(query: string, convId?: string | null) {
+  async function search(query: string, convId?: string | null, strategy: RetrievalStrategy = "hybrid") {
     answer.value = ''
     sources.value = []
     followUps.value = []
     citationAudit.value = null
+    retrieval.value = null
+    conversationId.value = convId || null
     pipelineSteps.value = createDefaultSteps()
     isStreaming.value = true
     isWaiting.value = true
     error.value = ''
     controller?.abort()
-    controller = new AbortController()
+    const active = new AbortController()
+    controller = active
 
     try {
       const response = await fetch(apiUrl('/api/search'), {
         method: 'POST',
         credentials: 'include',
         headers: apiHeaders({ 'Content-Type': 'application/json' }),
-        signal: controller.signal,
+        signal: active.signal,
         body: JSON.stringify({
           query,
           conversation_id: convId || undefined,
+          retrieval_strategy: strategy,
         }),
       })
 
@@ -83,54 +89,46 @@ export function useSearch() {
 
       const reader = response.body!.getReader()
       const decoder = new TextDecoder()
-      let buffer = ''
-
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        isWaiting.value = false
-        buffer += decoder.decode(value, { stream: true })
-
-        const lines = buffer.split('\n')
-        buffer = lines.pop() ?? ''
-
-        let currentEvent = ''
-        for (const line of lines) {
-          if (line.startsWith('event: ')) {
-            currentEvent = line.slice(7).trim()
-          } else if (line.startsWith('data: ')) {
-            try {
-              const data = JSON.parse(line.slice(6))
-              if (currentEvent === 'sources') {
-                sources.value = data.sources
-              } else if (currentEvent === 'token') {
-                answer.value += data.text
-              } else if (currentEvent === 'stage') {
-                updateStage(data.stage, data.status, data.label, data.duration_ms)
-              } else if (currentEvent === 'citation_audit') {
-                citationAudit.value = data
-              } else if (currentEvent === 'followup') {
-                followUps.value = data.questions
-              } else if (currentEvent === 'done') {
-                conversationId.value = data.conversation_id
-                isStreaming.value = false
-              }
-            } catch {
-              // skip malformed JSON
-            }
-          }
+      const parser = new SseParser()
+      let completed = false
+      const handleFrame = (frame: SseFrame) => {
+        let data: any
+        try { data = JSON.parse(frame.data) } catch { return }
+        if (frame.event === 'sources') sources.value = data.sources
+        else if (frame.event === 'token') answer.value += data.text
+        else if (frame.event === 'stage') updateStage(data.stage, data.status, data.label, data.duration_ms)
+        else if (frame.event === 'citation_audit') citationAudit.value = data
+        else if (frame.event === 'retrieval') retrieval.value = data
+        else if (frame.event === 'followup') followUps.value = data.questions
+        else if (frame.event === 'error') throw new Error(data.message || '检索中断，请重试')
+        else if (frame.event === 'done') {
+          if (!data.conversation_id) throw new Error('回答未保存，请重试')
+          conversationId.value = data.conversation_id
+          completed = true
         }
       }
+      while (true) {
+        const { done, value } = await reader.read()
+        if (controller !== active) { await reader.cancel(); return }
+        if (done) break
+        isWaiting.value = false
+        for (const frame of parser.feed(decoder.decode(value, { stream: true }))) handleFrame(frame)
+      }
+      for (const frame of parser.feed(decoder.decode())) handleFrame(frame)
+      if (!completed) throw new Error('回答流提前中断，未确认保存；请重试')
     } catch (e) {
+      if (controller !== active) return
       if (e instanceof DOMException && e.name === 'AbortError') {
         error.value = '搜索已停止'
       } else {
         error.value = e instanceof Error ? e.message : 'Unknown error'
       }
     } finally {
-      isStreaming.value = false
-      isWaiting.value = false
-      controller = null
+      if (controller === active) {
+        isStreaming.value = false
+        isWaiting.value = false
+        controller = null
+      }
     }
   }
 
@@ -143,6 +141,7 @@ export function useSearch() {
     sources,
     followUps,
     citationAudit,
+    retrieval,
     pipelineSteps,
     isStreaming,
     isWaiting,

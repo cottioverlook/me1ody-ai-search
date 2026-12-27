@@ -1,0 +1,295 @@
+{
+  "description": "Synthetic bilingual retrieval benchmark, authored as a separate fixed fixture before running the algorithms. Labels represent topical relevance to the self-contained passages, not verified real-world facts.",
+  "documents": [
+    {
+      "id": "rag",
+      "title": "Retrieval augmented generation",
+      "text": "RAG 检索增强生成先查询外部资料，再将相关片段组织进模型提示词。模型回答引用外部证据而不是仅依赖参数知识。 Retrieval augmented generation supplies context to a language model."
+    },
+    {
+      "id": "bm25",
+      "title": "Okapi BM25 ranking",
+      "text": "BM25 依据关键词词频、逆文档频率和文档长度归一化进行相关性排序。 BM25 keyword search balances term frequency, document length and inverse document frequency."
+    },
+    {
+      "id": "rrf",
+      "title": "Reciprocal Rank Fusion",
+      "text": "倒数排名融合 RRF 通过 1/(k+rank) 汇总多个独立候选排序，不要求各通道原始分数同尺度。 Reciprocal rank fusion combines rankings."
+    },
+    {
+      "id": "faiss",
+      "title": "FAISS IndexFlatIP",
+      "text": "FAISS 内积索引可以检索归一化向量，内积等价于余弦相似度。 IndexFlatIP finds neighbors by inner product over unit vectors."
+    },
+    {
+      "id": "rerank",
+      "title": "Cross Encoder reranker",
+      "text": "Cross Encoder 精排把查询和候选文档作为成对输入，重新估计匹配相关性；通常仅处理粗召回的前若干候选。"
+    },
+    {
+      "id": "sqlite",
+      "title": "SQLite WAL mode",
+      "text": "SQLite WAL 写前日志允许读取者与写入者在多数情况下并行，但仍然只有一个写事务。 SQLite write ahead logging permits readers while writing."
+    },
+    {
+      "id": "css",
+      "title": "Grid and flex layout",
+      "text": "CSS Grid 用二维网格布局处理行和列，Flexbox 适合按单一轴组织元素。 Grid handles rows and columns; flexbox handles one axis."
+    },
+    {
+      "id": "http",
+      "title": "HTTP conditional request ETag",
+      "text": "ETag 是缓存验证器，客户端可发送 If-None-Match 条件请求；未变更资源可能返回 HTTP 304 Not Modified，减少重复传输。"
+    },
+    {
+      "id": "sse",
+      "title": "Server Sent Events framing",
+      "text": "SSE Server Sent Events 使用 text/event-stream，一条事件由 event 和 data 字段以及空行分隔。客户端应跨网络分片累计字符。"
+    },
+    {
+      "id": "oauth",
+      "title": "OAuth PKCE",
+      "text": "OAuth 的 PKCE 使用 code verifier 与 code challenge 绑定授权码流程，降低授权码被截获后的滥用风险。"
+    },
+    {
+      "id": "jwt",
+      "title": "Signed token",
+      "text": "JWT 签名用于验证消息完整性，不自动加密负载。 HMAC signed tokens require validation of expiry and signature."
+    },
+    {
+      "id": "python",
+      "title": "Python generator",
+      "text": "Python 生成器使用 yield 延迟产出元素，避免一次构建完整列表。 Generator iteration is lazy."
+    },
+    {
+      "id": "async",
+      "title": "Async event loop",
+      "text": "Python asyncio 事件循环通过 await 在非阻塞 I/O 任务间协作调度。 CPU bound work can block the event loop."
+    },
+    {
+      "id": "dp",
+      "title": "Dynamic programming",
+      "text": "动态规划把问题分解为重叠子问题，缓存状态的最优结果。 Dynamic programming handles overlapping subproblems and optimal substructure."
+    },
+    {
+      "id": "git",
+      "title": "Git cherry pick",
+      "text": "git cherry-pick 将已有提交中的改动应用到当前分支，产生新的提交；冲突需要检查并解决。 Git cherry pick applies selected commits."
+    },
+    {
+      "id": "docker",
+      "title": "Docker volume storage",
+      "text": "Docker volume 持久卷将容器状态保存在容器生命周期之外，重新创建容器可以保留数据。"
+    },
+    {
+      "id": "react",
+      "title": "React server components",
+      "text": "React Server Components 在服务端执行，可以减少客户端 JavaScript；客户端组件用于交互和状态。"
+    },
+    {
+      "id": "cache",
+      "title": "Least Recently Used cache",
+      "text": "LRU 缓存淘汰最近最少使用的条目，通过容量上限控制内存。 Least recently used eviction bounds memory."
+    },
+    {
+      "id": "rank",
+      "title": "Page ranking",
+      "text": "PageRank 通过链接图中的迭代计算页面重要性，而不是使用词频直接匹配问题。 Page rank uses graph structure."
+    },
+    {
+      "id": "weather",
+      "title": "Weather notes",
+      "text": "气象站利用温度、湿度、风速等传感器记录天气数据。 Weather observations include temperature, humidity and wind."
+    },
+    {
+      "id": "travel",
+      "title": "Train travel planning",
+      "text": "旅行规划根据列车时刻、换乘时间和住宿安排制定行程。 Train travel planning combines schedules with transfers."
+    },
+    {
+      "id": "music",
+      "title": "Musical instruments",
+      "text": "钢琴与弦乐器可组成室内乐。 Musical instruments have different timbres."
+    }
+  ],
+  "queries": [
+    {
+      "id": "q01",
+      "query": "RAG 如何减少只用模型参数回答？",
+      "relevant": [
+        "rag"
+      ]
+    },
+    {
+      "id": "q02",
+      "query": "关键词词频 文档长度 BM25",
+      "relevant": [
+        "bm25"
+      ]
+    },
+    {
+      "id": "q03",
+      "query": "不同排序通道分数尺度不一致，如何融合排名？",
+      "relevant": [
+        "rrf"
+      ]
+    },
+    {
+      "id": "q04",
+      "query": "normalized vectors inner product cosine",
+      "relevant": [
+        "faiss"
+      ]
+    },
+    {
+      "id": "q05",
+      "query": "候选文档和查询成对输入的精排",
+      "relevant": [
+        "rerank"
+      ]
+    },
+    {
+      "id": "q06",
+      "query": "SQLite WAL readers while writing",
+      "relevant": [
+        "sqlite"
+      ]
+    },
+    {
+      "id": "q07",
+      "query": "CSS Grid rows columns",
+      "relevant": [
+        "css"
+      ]
+    },
+    {
+      "id": "q08",
+      "query": "If-None-Match 304 缓存验证",
+      "relevant": [
+        "http"
+      ]
+    },
+    {
+      "id": "q09",
+      "query": "SSE event data split newline",
+      "relevant": [
+        "sse"
+      ]
+    },
+    {
+      "id": "q10",
+      "query": "OAuth code-verifier challenge PKCE",
+      "relevant": [
+        "oauth"
+      ]
+    },
+    {
+      "id": "q11",
+      "query": "JWT 签名是否自动加密？",
+      "relevant": [
+        "jwt"
+      ]
+    },
+    {
+      "id": "q12",
+      "query": "Python yield 迭代器延迟产出",
+      "relevant": [
+        "python"
+      ]
+    },
+    {
+      "id": "q13",
+      "query": "asyncio await CPU bound",
+      "relevant": [
+        "async"
+      ]
+    },
+    {
+      "id": "q14",
+      "query": "动态规划 重叠子问题",
+      "relevant": [
+        "dp"
+      ]
+    },
+    {
+      "id": "q15",
+      "query": "Git cherry-pick apply selected commits",
+      "relevant": [
+        "git"
+      ]
+    },
+    {
+      "id": "q16",
+      "query": "docker 容器重新创建 数据持久化",
+      "relevant": [
+        "docker"
+      ]
+    },
+    {
+      "id": "q17",
+      "query": "React server components 客户端 JavaScript",
+      "relevant": [
+        "react"
+      ]
+    },
+    {
+      "id": "q18",
+      "query": "LRU memory eviction",
+      "relevant": [
+        "cache"
+      ]
+    },
+    {
+      "id": "q19",
+      "query": "关键词召回与向量召回，排序融合",
+      "relevant": [
+        "bm25",
+        "faiss",
+        "rrf"
+      ]
+    },
+    {
+      "id": "q20",
+      "query": "RAG 相关候选 精排",
+      "relevant": [
+        "rag",
+        "rerank"
+      ]
+    },
+    {
+      "id": "q21",
+      "query": "浏览器事件流与条件 HTTP 请求",
+      "relevant": [
+        "sse",
+        "http"
+      ]
+    },
+    {
+      "id": "q22",
+      "query": "PageRank 链接图",
+      "relevant": [
+        "rank"
+      ]
+    },
+    {
+      "id": "q23",
+      "query": "鲸鱼迁徙路线是什么？",
+      "relevant": []
+    },
+    {
+      "id": "q24",
+      "query": "zqxvnonexistent123",
+      "relevant": []
+    },
+    {
+      "id": "q25",
+      "query": "月球背面矿物成分",
+      "relevant": []
+    },
+    {
+      "id": "q26",
+      "query": "medieval pottery glaze",
+      "relevant": []
+    }
+  ]
+}

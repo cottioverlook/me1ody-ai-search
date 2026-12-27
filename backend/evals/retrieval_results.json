@@ -1,0 +1,1841 @@
+{
+  "fixture": "Synthetic bilingual retrieval benchmark, authored as a separate fixed fixture before running the algorithms. Labels represent topical relevance to the self-contained passages, not verified real-world facts.",
+  "embedding": "hash (character bigrams, not learned semantic model)",
+  "documents": 22,
+  "queries": 26,
+  "aggregate": {
+    "legacy_dense": {
+      "hit_at_1": 0.9545,
+      "recall_at_3": 0.9697,
+      "recall_at_5": 0.9697,
+      "mrr_at_5": 0.9773,
+      "ndcg_at_5": 0.968,
+      "negative_abstain_count": 0,
+      "negative_count": 4
+    },
+    "lexical": {
+      "hit_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "ndcg_at_5": 0.9964,
+      "negative_abstain_count": 4,
+      "negative_count": 4
+    },
+    "dense": {
+      "hit_at_1": 0.9545,
+      "recall_at_3": 0.9697,
+      "recall_at_5": 0.9697,
+      "mrr_at_5": 0.9773,
+      "ndcg_at_5": 0.968,
+      "negative_abstain_count": 0,
+      "negative_count": 4
+    },
+    "hybrid": {
+      "hit_at_1": 1.0,
+      "recall_at_3": 0.9848,
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "ndcg_at_5": 0.9957,
+      "negative_abstain_count": 4,
+      "negative_count": 4
+    }
+  },
+  "results": {
+    "legacy_dense": [
+      {
+        "id": "q01",
+        "query": "RAG 如何减少只用模型参数回答？",
+        "expected": [
+          "rag"
+        ],
+        "ranked": [
+          "rag",
+          "http",
+          "react",
+          "sse",
+          "git"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q02",
+        "query": "关键词词频 文档长度 BM25",
+        "expected": [
+          "bm25"
+        ],
+        "ranked": [
+          "bm25",
+          "travel",
+          "faiss",
+          "dp",
+          "rank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q03",
+        "query": "不同排序通道分数尺度不一致，如何融合排名？",
+        "expected": [
+          "rrf"
+        ],
+        "ranked": [
+          "rrf",
+          "sse",
+          "travel",
+          "faiss",
+          "dp"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q04",
+        "query": "normalized vectors inner product cosine",
+        "expected": [
+          "faiss"
+        ],
+        "ranked": [
+          "faiss",
+          "git",
+          "oauth",
+          "travel",
+          "dp"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q05",
+        "query": "候选文档和查询成对输入的精排",
+        "expected": [
+          "rerank"
+        ],
+        "ranked": [
+          "rerank",
+          "rrf",
+          "rank",
+          "rag",
+          "sse"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q06",
+        "query": "SQLite WAL readers while writing",
+        "expected": [
+          "sqlite"
+        ],
+        "ranked": [
+          "sqlite",
+          "weather",
+          "oauth",
+          "travel",
+          "dp"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q07",
+        "query": "CSS Grid rows columns",
+        "expected": [
+          "css"
+        ],
+        "ranked": [
+          "css",
+          "weather",
+          "docker",
+          "oauth",
+          "python"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q08",
+        "query": "If-None-Match 304 缓存验证",
+        "expected": [
+          "http"
+        ],
+        "ranked": [
+          "http",
+          "git",
+          "bm25",
+          "rank",
+          "jwt"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q09",
+        "query": "SSE event data split newline",
+        "expected": [
+          "sse"
+        ],
+        "ranked": [
+          "sse",
+          "faiss",
+          "cache",
+          "git",
+          "travel"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q10",
+        "query": "OAuth code-verifier challenge PKCE",
+        "expected": [
+          "oauth"
+        ],
+        "ranked": [
+          "oauth",
+          "rag",
+          "git",
+          "sqlite",
+          "faiss"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q11",
+        "query": "JWT 签名是否自动加密？",
+        "expected": [
+          "jwt"
+        ],
+        "ranked": [
+          "jwt",
+          "music",
+          "dp",
+          "css",
+          "rerank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q12",
+        "query": "Python yield 迭代器延迟产出",
+        "expected": [
+          "python"
+        ],
+        "ranked": [
+          "python",
+          "async",
+          "cache",
+          "jwt",
+          "rank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q13",
+        "query": "asyncio await CPU bound",
+        "expected": [
+          "async"
+        ],
+        "ranked": [
+          "async",
+          "cache",
+          "faiss",
+          "css",
+          "sqlite"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q14",
+        "query": "动态规划 重叠子问题",
+        "expected": [
+          "dp"
+        ],
+        "ranked": [
+          "dp",
+          "cache",
+          "async",
+          "rerank",
+          "bm25"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q15",
+        "query": "Git cherry-pick apply selected commits",
+        "expected": [
+          "git"
+        ],
+        "ranked": [
+          "git",
+          "sqlite",
+          "oauth",
+          "async",
+          "dp"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q16",
+        "query": "docker 容器重新创建 数据持久化",
+        "expected": [
+          "docker"
+        ],
+        "ranked": [
+          "docker",
+          "oauth",
+          "rerank",
+          "react",
+          "python"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q17",
+        "query": "React server components 客户端 JavaScript",
+        "expected": [
+          "react"
+        ],
+        "ranked": [
+          "react",
+          "sse",
+          "oauth",
+          "faiss",
+          "weather"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q18",
+        "query": "LRU memory eviction",
+        "expected": [
+          "cache"
+        ],
+        "ranked": [
+          "cache",
+          "async",
+          "python",
+          "music",
+          "rag"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q19",
+        "query": "关键词召回与向量召回，排序融合",
+        "expected": [
+          "bm25",
+          "faiss",
+          "rrf"
+        ],
+        "ranked": [
+          "docker",
+          "faiss",
+          "rerank",
+          "css",
+          "weather"
+        ],
+        "hit_at_1": 0.0,
+        "recall_at_3": 0.3333333333333333,
+        "recall_at_5": 0.3333333333333333,
+        "mrr_at_5": 0.5,
+        "ndcg_at_5": 0.2960819109658652
+      },
+      {
+        "id": "q20",
+        "query": "RAG 相关候选 精排",
+        "expected": [
+          "rag",
+          "rerank"
+        ],
+        "ranked": [
+          "rerank",
+          "rag",
+          "rank",
+          "async",
+          "css"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q21",
+        "query": "浏览器事件流与条件 HTTP 请求",
+        "expected": [
+          "sse",
+          "http"
+        ],
+        "ranked": [
+          "http",
+          "sse",
+          "music",
+          "bm25",
+          "rag"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q22",
+        "query": "PageRank 链接图",
+        "expected": [
+          "rank"
+        ],
+        "ranked": [
+          "rank",
+          "rrf",
+          "rag",
+          "dp",
+          "git"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q23",
+        "query": "鲸鱼迁徙路线是什么？",
+        "expected": [],
+        "ranked": [
+          "bm25",
+          "http",
+          "rag",
+          "python",
+          "oauth"
+        ],
+        "abstained": false
+      },
+      {
+        "id": "q24",
+        "query": "zqxvnonexistent123",
+        "expected": [],
+        "ranked": [
+          "sse",
+          "react",
+          "cache",
+          "python",
+          "rag"
+        ],
+        "abstained": false
+      },
+      {
+        "id": "q25",
+        "query": "月球背面矿物成分",
+        "expected": [],
+        "ranked": [
+          "docker",
+          "rrf",
+          "rag",
+          "dp",
+          "rerank"
+        ],
+        "abstained": false
+      },
+      {
+        "id": "q26",
+        "query": "medieval pottery glaze",
+        "expected": [],
+        "ranked": [
+          "rag",
+          "git",
+          "weather",
+          "bm25",
+          "sqlite"
+        ],
+        "abstained": false
+      }
+    ],
+    "lexical": [
+      {
+        "id": "q01",
+        "query": "RAG 如何减少只用模型参数回答？",
+        "expected": [
+          "rag"
+        ],
+        "ranked": [
+          "rag",
+          "react",
+          "http"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q02",
+        "query": "关键词词频 文档长度 BM25",
+        "expected": [
+          "bm25"
+        ],
+        "ranked": [
+          "bm25",
+          "rank",
+          "rerank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q03",
+        "query": "不同排序通道分数尺度不一致，如何融合排名？",
+        "expected": [
+          "rrf"
+        ],
+        "ranked": [
+          "rrf",
+          "bm25"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q04",
+        "query": "normalized vectors inner product cosine",
+        "expected": [
+          "faiss"
+        ],
+        "ranked": [
+          "faiss"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q05",
+        "query": "候选文档和查询成对输入的精排",
+        "expected": [
+          "rerank"
+        ],
+        "ranked": [
+          "rerank",
+          "bm25",
+          "rrf",
+          "rag"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q06",
+        "query": "SQLite WAL readers while writing",
+        "expected": [
+          "sqlite"
+        ],
+        "ranked": [
+          "sqlite"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q07",
+        "query": "CSS Grid rows columns",
+        "expected": [
+          "css"
+        ],
+        "ranked": [
+          "css"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q08",
+        "query": "If-None-Match 304 缓存验证",
+        "expected": [
+          "http"
+        ],
+        "ranked": [
+          "http",
+          "jwt",
+          "dp",
+          "cache"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q09",
+        "query": "SSE event data split newline",
+        "expected": [
+          "sse"
+        ],
+        "ranked": [
+          "sse",
+          "async"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q10",
+        "query": "OAuth code-verifier challenge PKCE",
+        "expected": [
+          "oauth"
+        ],
+        "ranked": [
+          "oauth"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q11",
+        "query": "JWT 签名是否自动加密？",
+        "expected": [
+          "jwt"
+        ],
+        "ranked": [
+          "jwt"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q12",
+        "query": "Python yield 迭代器延迟产出",
+        "expected": [
+          "python"
+        ],
+        "ranked": [
+          "python",
+          "rank",
+          "async"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q13",
+        "query": "asyncio await CPU bound",
+        "expected": [
+          "async"
+        ],
+        "ranked": [
+          "async"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q14",
+        "query": "动态规划 重叠子问题",
+        "expected": [
+          "dp"
+        ],
+        "ranked": [
+          "dp",
+          "travel",
+          "rank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q15",
+        "query": "Git cherry-pick apply selected commits",
+        "expected": [
+          "git"
+        ],
+        "ranked": [
+          "git"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q16",
+        "query": "docker 容器重新创建 数据持久化",
+        "expected": [
+          "docker"
+        ],
+        "ranked": [
+          "docker",
+          "weather",
+          "rerank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q17",
+        "query": "React server components 客户端 JavaScript",
+        "expected": [
+          "react"
+        ],
+        "ranked": [
+          "react",
+          "sse",
+          "http"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q18",
+        "query": "LRU memory eviction",
+        "expected": [
+          "cache"
+        ],
+        "ranked": [
+          "cache"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q19",
+        "query": "关键词召回与向量召回，排序融合",
+        "expected": [
+          "bm25",
+          "faiss",
+          "rrf"
+        ],
+        "ranked": [
+          "bm25",
+          "rrf",
+          "faiss",
+          "rerank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q20",
+        "query": "RAG 相关候选 精排",
+        "expected": [
+          "rag",
+          "rerank"
+        ],
+        "ranked": [
+          "rerank",
+          "rag",
+          "rrf",
+          "bm25"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q21",
+        "query": "浏览器事件流与条件 HTTP 请求",
+        "expected": [
+          "sse",
+          "http"
+        ],
+        "ranked": [
+          "http",
+          "async",
+          "sse"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 0.9197207891481876
+      },
+      {
+        "id": "q22",
+        "query": "PageRank 链接图",
+        "expected": [
+          "rank"
+        ],
+        "ranked": [
+          "rank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q23",
+        "query": "鲸鱼迁徙路线是什么？",
+        "expected": [],
+        "ranked": [],
+        "abstained": true
+      },
+      {
+        "id": "q24",
+        "query": "zqxvnonexistent123",
+        "expected": [],
+        "ranked": [],
+        "abstained": true
+      },
+      {
+        "id": "q25",
+        "query": "月球背面矿物成分",
+        "expected": [],
+        "ranked": [],
+        "abstained": true
+      },
+      {
+        "id": "q26",
+        "query": "medieval pottery glaze",
+        "expected": [],
+        "ranked": [],
+        "abstained": true
+      }
+    ],
+    "dense": [
+      {
+        "id": "q01",
+        "query": "RAG 如何减少只用模型参数回答？",
+        "expected": [
+          "rag"
+        ],
+        "ranked": [
+          "rag",
+          "http",
+          "react",
+          "sse",
+          "git"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q02",
+        "query": "关键词词频 文档长度 BM25",
+        "expected": [
+          "bm25"
+        ],
+        "ranked": [
+          "bm25",
+          "travel",
+          "faiss",
+          "dp",
+          "rank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q03",
+        "query": "不同排序通道分数尺度不一致，如何融合排名？",
+        "expected": [
+          "rrf"
+        ],
+        "ranked": [
+          "rrf",
+          "sse",
+          "travel",
+          "faiss",
+          "dp"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q04",
+        "query": "normalized vectors inner product cosine",
+        "expected": [
+          "faiss"
+        ],
+        "ranked": [
+          "faiss",
+          "git",
+          "oauth",
+          "travel",
+          "dp"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q05",
+        "query": "候选文档和查询成对输入的精排",
+        "expected": [
+          "rerank"
+        ],
+        "ranked": [
+          "rerank",
+          "rrf",
+          "rank",
+          "rag",
+          "sse"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q06",
+        "query": "SQLite WAL readers while writing",
+        "expected": [
+          "sqlite"
+        ],
+        "ranked": [
+          "sqlite",
+          "weather",
+          "oauth",
+          "travel",
+          "dp"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q07",
+        "query": "CSS Grid rows columns",
+        "expected": [
+          "css"
+        ],
+        "ranked": [
+          "css",
+          "weather",
+          "docker",
+          "oauth",
+          "python"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q08",
+        "query": "If-None-Match 304 缓存验证",
+        "expected": [
+          "http"
+        ],
+        "ranked": [
+          "http",
+          "git",
+          "bm25",
+          "rank",
+          "jwt"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q09",
+        "query": "SSE event data split newline",
+        "expected": [
+          "sse"
+        ],
+        "ranked": [
+          "sse",
+          "faiss",
+          "cache",
+          "git",
+          "travel"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q10",
+        "query": "OAuth code-verifier challenge PKCE",
+        "expected": [
+          "oauth"
+        ],
+        "ranked": [
+          "oauth",
+          "rag",
+          "git",
+          "sqlite",
+          "faiss"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q11",
+        "query": "JWT 签名是否自动加密？",
+        "expected": [
+          "jwt"
+        ],
+        "ranked": [
+          "jwt",
+          "music",
+          "dp",
+          "css",
+          "rerank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q12",
+        "query": "Python yield 迭代器延迟产出",
+        "expected": [
+          "python"
+        ],
+        "ranked": [
+          "python",
+          "async",
+          "cache",
+          "jwt",
+          "rank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q13",
+        "query": "asyncio await CPU bound",
+        "expected": [
+          "async"
+        ],
+        "ranked": [
+          "async",
+          "cache",
+          "faiss",
+          "css",
+          "sqlite"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q14",
+        "query": "动态规划 重叠子问题",
+        "expected": [
+          "dp"
+        ],
+        "ranked": [
+          "dp",
+          "cache",
+          "async",
+          "rerank",
+          "bm25"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q15",
+        "query": "Git cherry-pick apply selected commits",
+        "expected": [
+          "git"
+        ],
+        "ranked": [
+          "git",
+          "sqlite",
+          "oauth",
+          "async",
+          "dp"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q16",
+        "query": "docker 容器重新创建 数据持久化",
+        "expected": [
+          "docker"
+        ],
+        "ranked": [
+          "docker",
+          "oauth",
+          "rerank",
+          "react",
+          "python"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q17",
+        "query": "React server components 客户端 JavaScript",
+        "expected": [
+          "react"
+        ],
+        "ranked": [
+          "react",
+          "sse",
+          "oauth",
+          "faiss",
+          "weather"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q18",
+        "query": "LRU memory eviction",
+        "expected": [
+          "cache"
+        ],
+        "ranked": [
+          "cache",
+          "async",
+          "python",
+          "music",
+          "rag"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q19",
+        "query": "关键词召回与向量召回，排序融合",
+        "expected": [
+          "bm25",
+          "faiss",
+          "rrf"
+        ],
+        "ranked": [
+          "docker",
+          "faiss",
+          "rerank",
+          "css",
+          "weather"
+        ],
+        "hit_at_1": 0.0,
+        "recall_at_3": 0.3333333333333333,
+        "recall_at_5": 0.3333333333333333,
+        "mrr_at_5": 0.5,
+        "ndcg_at_5": 0.2960819109658652
+      },
+      {
+        "id": "q20",
+        "query": "RAG 相关候选 精排",
+        "expected": [
+          "rag",
+          "rerank"
+        ],
+        "ranked": [
+          "rerank",
+          "rag",
+          "rank",
+          "async",
+          "css"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q21",
+        "query": "浏览器事件流与条件 HTTP 请求",
+        "expected": [
+          "sse",
+          "http"
+        ],
+        "ranked": [
+          "http",
+          "sse",
+          "music",
+          "bm25",
+          "rag"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q22",
+        "query": "PageRank 链接图",
+        "expected": [
+          "rank"
+        ],
+        "ranked": [
+          "rank",
+          "rrf",
+          "rag",
+          "dp",
+          "git"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q23",
+        "query": "鲸鱼迁徙路线是什么？",
+        "expected": [],
+        "ranked": [
+          "bm25",
+          "http",
+          "rag",
+          "python",
+          "oauth"
+        ],
+        "abstained": false
+      },
+      {
+        "id": "q24",
+        "query": "zqxvnonexistent123",
+        "expected": [],
+        "ranked": [
+          "sse",
+          "react",
+          "cache",
+          "python",
+          "rag"
+        ],
+        "abstained": false
+      },
+      {
+        "id": "q25",
+        "query": "月球背面矿物成分",
+        "expected": [],
+        "ranked": [
+          "docker",
+          "rrf",
+          "rag",
+          "dp"
+        ],
+        "abstained": false
+      },
+      {
+        "id": "q26",
+        "query": "medieval pottery glaze",
+        "expected": [],
+        "ranked": [
+          "rag",
+          "git",
+          "weather",
+          "bm25",
+          "sqlite"
+        ],
+        "abstained": false
+      }
+    ],
+    "hybrid": [
+      {
+        "id": "q01",
+        "query": "RAG 如何减少只用模型参数回答？",
+        "expected": [
+          "rag"
+        ],
+        "ranked": [
+          "rag",
+          "http",
+          "react",
+          "sse",
+          "git"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q02",
+        "query": "关键词词频 文档长度 BM25",
+        "expected": [
+          "bm25"
+        ],
+        "ranked": [
+          "bm25",
+          "rank",
+          "rerank",
+          "travel",
+          "faiss"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q03",
+        "query": "不同排序通道分数尺度不一致，如何融合排名？",
+        "expected": [
+          "rrf"
+        ],
+        "ranked": [
+          "rrf",
+          "bm25",
+          "sse",
+          "travel",
+          "faiss"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q04",
+        "query": "normalized vectors inner product cosine",
+        "expected": [
+          "faiss"
+        ],
+        "ranked": [
+          "faiss",
+          "git",
+          "oauth",
+          "travel",
+          "dp"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q05",
+        "query": "候选文档和查询成对输入的精排",
+        "expected": [
+          "rerank"
+        ],
+        "ranked": [
+          "rerank",
+          "rrf",
+          "rag",
+          "bm25",
+          "rank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q06",
+        "query": "SQLite WAL readers while writing",
+        "expected": [
+          "sqlite"
+        ],
+        "ranked": [
+          "sqlite",
+          "weather",
+          "oauth",
+          "travel",
+          "dp"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q07",
+        "query": "CSS Grid rows columns",
+        "expected": [
+          "css"
+        ],
+        "ranked": [
+          "css",
+          "weather",
+          "docker",
+          "oauth",
+          "python"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q08",
+        "query": "If-None-Match 304 缓存验证",
+        "expected": [
+          "http"
+        ],
+        "ranked": [
+          "http",
+          "jwt",
+          "cache",
+          "git",
+          "bm25"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q09",
+        "query": "SSE event data split newline",
+        "expected": [
+          "sse"
+        ],
+        "ranked": [
+          "sse",
+          "async",
+          "faiss",
+          "cache",
+          "git"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q10",
+        "query": "OAuth code-verifier challenge PKCE",
+        "expected": [
+          "oauth"
+        ],
+        "ranked": [
+          "oauth",
+          "rag",
+          "git",
+          "sqlite",
+          "faiss"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q11",
+        "query": "JWT 签名是否自动加密？",
+        "expected": [
+          "jwt"
+        ],
+        "ranked": [
+          "jwt",
+          "music",
+          "dp",
+          "css",
+          "rerank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q12",
+        "query": "Python yield 迭代器延迟产出",
+        "expected": [
+          "python"
+        ],
+        "ranked": [
+          "python",
+          "async",
+          "rank",
+          "cache",
+          "jwt"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q13",
+        "query": "asyncio await CPU bound",
+        "expected": [
+          "async"
+        ],
+        "ranked": [
+          "async",
+          "cache",
+          "faiss",
+          "css",
+          "sqlite"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q14",
+        "query": "动态规划 重叠子问题",
+        "expected": [
+          "dp"
+        ],
+        "ranked": [
+          "dp",
+          "travel",
+          "rank",
+          "cache",
+          "async"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q15",
+        "query": "Git cherry-pick apply selected commits",
+        "expected": [
+          "git"
+        ],
+        "ranked": [
+          "git",
+          "sqlite",
+          "oauth",
+          "async",
+          "dp"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q16",
+        "query": "docker 容器重新创建 数据持久化",
+        "expected": [
+          "docker"
+        ],
+        "ranked": [
+          "docker",
+          "rerank",
+          "weather",
+          "oauth",
+          "react"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q17",
+        "query": "React server components 客户端 JavaScript",
+        "expected": [
+          "react"
+        ],
+        "ranked": [
+          "react",
+          "sse",
+          "http",
+          "oauth",
+          "faiss"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q18",
+        "query": "LRU memory eviction",
+        "expected": [
+          "cache"
+        ],
+        "ranked": [
+          "cache",
+          "async",
+          "python",
+          "music",
+          "rag"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q19",
+        "query": "关键词召回与向量召回，排序融合",
+        "expected": [
+          "bm25",
+          "faiss",
+          "rrf"
+        ],
+        "ranked": [
+          "faiss",
+          "rerank",
+          "rrf",
+          "bm25",
+          "docker"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 0.6666666666666666,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 0.9060254355346823
+      },
+      {
+        "id": "q20",
+        "query": "RAG 相关候选 精排",
+        "expected": [
+          "rag",
+          "rerank"
+        ],
+        "ranked": [
+          "rerank",
+          "rag",
+          "bm25",
+          "rrf",
+          "rank"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q21",
+        "query": "浏览器事件流与条件 HTTP 请求",
+        "expected": [
+          "sse",
+          "http"
+        ],
+        "ranked": [
+          "http",
+          "sse",
+          "async",
+          "music",
+          "bm25"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q22",
+        "query": "PageRank 链接图",
+        "expected": [
+          "rank"
+        ],
+        "ranked": [
+          "rank",
+          "rrf",
+          "rag",
+          "dp",
+          "git"
+        ],
+        "hit_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      {
+        "id": "q23",
+        "query": "鲸鱼迁徙路线是什么？",
+        "expected": [],
+        "ranked": [],
+        "abstained": true
+      },
+      {
+        "id": "q24",
+        "query": "zqxvnonexistent123",
+        "expected": [],
+        "ranked": [],
+        "abstained": true
+      },
+      {
+        "id": "q25",
+        "query": "月球背面矿物成分",
+        "expected": [],
+        "ranked": [],
+        "abstained": true
+      },
+      {
+        "id": "q26",
+        "query": "medieval pottery glaze",
+        "expected": [],
+        "ranked": [],
+        "abstained": true
+      }
+    ]
+  }
+}

@@ -1,9 +1,17 @@
-from pydantic import BaseModel
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field, field_validator
 
 
 class SearchRequest(BaseModel):
-    query: str
+    query: str = Field(min_length=1, max_length=1000)
     conversation_id: str | None = None
+    retrieval_strategy: Literal["hybrid", "dense", "lexical"] = "hybrid"
+
+    @field_validator("query", mode="before")
+    @classmethod
+    def strip_query(cls, value):
+        return value.strip() if isinstance(value, str) else value
 
 
 class Source(BaseModel):
@@ -17,12 +25,17 @@ class Source(BaseModel):
     source_type: str | None = None
     source_type_label: str | None = None
     citation_index: int | None = None
+    retrieval_method: Literal["hybrid", "dense", "lexical"] | None = None
+    lexical_score: float | None = None
+    dense_score: float | None = None
+    fusion_score: float | None = None
 
 
 class HistoryMessage(BaseModel):
     role: str
     content: str
     sources: list[Source] | None = None
+    diagnostics: dict[str, Any] | None = None
 
 
 class ConversationResponse(BaseModel):

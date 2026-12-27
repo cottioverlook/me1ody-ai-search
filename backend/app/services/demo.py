@@ -11,7 +11,8 @@ DEMO_SOURCES = {
             "content": (
                 "Retrieval-Augmented Generation combines parametric generation with non-parametric "
                 "retrieval. The retriever supplies relevant passages, and the generator uses them as "
-                "grounding context for knowledge-intensive tasks."
+                "grounding context for knowledge-intensive tasks. "
+                "检索增强生成让检索器提供相关段落，生成器使用这些上下文来回答知识密集型问题。"
             ),
             "score": 0.94,
         },
@@ -21,7 +22,8 @@ DEMO_SOURCES = {
             "snippet": "RAG applications retrieve external context before asking a language model to answer.",
             "content": (
                 "A RAG application retrieves relevant information from external sources, inserts it "
-                "into the model prompt, and asks the model to answer using that context."
+                "into the model prompt, and asks the model to answer using that context. "
+                "RAG 先检索外部知识，再把找到的资料放进提示词供模型生成答案。"
             ),
             "score": 0.88,
         },
@@ -33,7 +35,7 @@ DEMO_SOURCES = {
             "snippet": "Server Components run on the server and can read server-side data sources directly.",
             "content": (
                 "React Server Components are rendered before bundling and can run on the server. "
-                "They can access server-side data sources and reduce client-side JavaScript."
+                "They can access server-side data sources and reduce client-side JavaScript. React 服务端组件可以访问服务端数据源并减少浏览器的 JavaScript。"
             ),
             "score": 0.93,
         },
@@ -43,7 +45,7 @@ DEMO_SOURCES = {
             "snippet": "Next.js uses Server Components by default in the App Router.",
             "content": (
                 "In the Next.js App Router, components are Server Components by default. Client "
-                "Components are used when interactivity, browser APIs, or client state are needed."
+                "Components are used when interactivity, browser APIs, or client state are needed. Next.js 的 App Router 默认使用服务端组件，交互和客户端状态需要客户端组件。"
             ),
             "score": 0.87,
         },
@@ -55,8 +57,8 @@ DEMO_SOURCES = {
             "snippet": "Quantum computing uses quantum mechanics to process information in new ways.",
             "content": (
                 "Quantum computing uses principles such as superposition and entanglement. Qubits "
-                "can represent richer state than classical bits, which may help with some simulation "
-                "and optimization problems."
+                 "can represent richer state than classical bits, which may help with some simulation "
+                "and optimization problems. 量子计算利用叠加和纠缠等量子力学原理，量子比特可表示更丰富的状态。"
             ),
             "score": 0.9,
         },
@@ -67,7 +69,7 @@ DEMO_SOURCES = {
             "content": (
                 "Quantum computing is being explored for chemistry simulation, optimization, and "
                 "materials science. Current hardware is still developing, so practical applications "
-                "often combine classical and quantum workflows."
+                "often combine classical and quantum workflows. 量子计算正用于探索化学、优化和材料科学问题；实际应用经常结合经典与量子计算工作流。"
             ),
             "score": 0.84,
         },
@@ -82,7 +84,7 @@ DEFAULT_DEMO_SOURCES = [
         "snippet": "Demo mode uses local prepared sources so the full search pipeline can be shown offline.",
         "content": (
             "Demo mode returns prepared local sources, runs the same cleaning, RAG, citation audit, "
-            "history saving, and frontend streaming flow, and avoids consuming external API quota."
+            "history saving, and frontend streaming flow, and avoids consuming external API quota. Demo 演示模式使用本地预置资料，不调用外部 API。"
         ),
         "score": 0.8,
     }
@@ -97,7 +99,9 @@ def pick_demo_sources(query: str) -> list[dict]:
         return DEMO_SOURCES["quantum"]
     if "rag" in normalized or "检索增强" in query:
         return DEMO_SOURCES["rag"]
-    return DEFAULT_DEMO_SOURCES
+    if any(word in normalized for word in ("demo", "me1ody", "演示", "这个项目", "本项目")):
+        return DEFAULT_DEMO_SOURCES
+    return []
 
 
 class DemoTavilyService:
@@ -114,21 +118,18 @@ class DemoDeepseekService:
         conversation_history: list[dict] | None = None,
     ) -> AsyncIterator[str]:
         topic = query.strip() or "这个问题"
-        source_count = len(sources)
-        answer = (
-            f"这是 Demo 模式下对“{topic}”的稳定演示回答。\n\n"
-            f"系统先召回并清洗了 {source_count} 个来源，再通过本地向量检索选出最相关片段，"
-            "最后基于这些片段生成答案。核心设计是让模型回答必须落在可追溯来源上，"
-            "因此页面会展示来源列表、检索链路和引用审计结果。[1]\n\n"
-            "在复试现场，这个模式可以避免网络波动、第三方 API 限额或模型响应慢导致演示中断；"
-            "正式模式仍会调用 Tavily 和 DeepSeek 完成真实搜索。"
-        )
-        if len(sources) > 1:
-            answer += " 第二个来源可用于交叉验证主要结论。[2]"
-
-        for token in answer.split(" "):
+        # Not a simulated model claim: expose the exact retrieved excerpts.
+        sections = [
+            f"**Demo 模式：** 当前问题“{topic}”仅使用本地预置资料，没有调用外部 API。"
+            "下方是本次检索选中的片段，不是实时搜索或模型事实验证。",
+            "## 检索证据",
+        ]
+        for index, source in enumerate(sources, 1):
+            sections.append(f"- **{source['title']}**：{source['snippet']} [{index}]")
+        sections.append("## 使用边界\n预置资料只覆盖少量主题；若资料不足，请换用真实检索模式。")
+        for section in sections:
             await asyncio.sleep(0.01)
-            yield token + " "
+            yield section + "\n\n"
 
     async def suggest_followups(self, query: str, answer: str) -> list[str]:
         return [

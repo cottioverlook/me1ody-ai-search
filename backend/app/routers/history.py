@@ -109,8 +109,15 @@ async def conversation_response(conv: Conversation, db: AsyncSession) -> Convers
                 sources = [Source(**s) for s in json.loads(msg.sources)]
             except (json.JSONDecodeError, TypeError):
                 pass
+        diagnostics = None
+        if msg.diagnostics:
+            try:
+                value = json.loads(msg.diagnostics)
+                diagnostics = value if isinstance(value, dict) else None
+            except (json.JSONDecodeError, TypeError):
+                pass
         messages.append(
-            HistoryMessage(role=msg.role, content=msg.content, sources=sources)
+            HistoryMessage(role=msg.role, content=msg.content, sources=sources, diagnostics=diagnostics)
         )
 
     return ConversationResponse(

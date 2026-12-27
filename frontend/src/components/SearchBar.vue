@@ -2,8 +2,9 @@
 import { ref, watch } from 'vue'
 import { useSuggestions } from '../composables/useSuggestions'
 
-defineProps<{
+const props = defineProps<{
   compact?: boolean
+  disabled?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -20,13 +21,14 @@ watch(query, (val) => {
 })
 
 function handleSearch() {
-  if (!query.value.trim()) return
+  if (props.disabled || !query.value.trim()) return
   clear()
   showSuggestions.value = false
   emit('search', query.value.trim())
 }
 
 function selectSuggestion(s: string) {
+  if (props.disabled) return
   query.value = s
   showSuggestions.value = false
   emit('search', s)
@@ -56,6 +58,9 @@ function handleBlur() {
         @focus="showSuggestions = suggestions.length > 0"
         @blur="handleBlur"
         type="text"
+        maxlength="1000"
+        :disabled="disabled"
+        aria-label="搜索问题"
         :placeholder="compact ? '继续搜索...' : '搜索任何问题...'"
         class="flex-1 bg-transparent outline-none text-gray-100 placeholder-gray-500"
         :class="compact ? 'text-sm' : 'text-lg'"
@@ -65,7 +70,8 @@ function handleBlur() {
       <button
         @click="handleSearch"
         class="flex-shrink-0 p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 transition-colors text-white disabled:opacity-50"
-        :disabled="!query.trim()"
+        :disabled="disabled || !query.trim()"
+        aria-label="搜索"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />

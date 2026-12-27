@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic_settings import BaseSettings
 
 
@@ -9,6 +11,8 @@ class Settings(BaseSettings):
     app_env: str = "local"
     log_level: str = "INFO"
     demo_mode: bool = False
+    embedding_backend: Literal["sentence_transformers", "hash"] = "sentence_transformers"
+    rerank_enabled: bool = True
     public_test_token: str = ""
     session_secret: str = ""
     rate_limit_per_minute: int = 6
