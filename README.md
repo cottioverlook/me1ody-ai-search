@@ -9,27 +9,40 @@ app_port: 7860
 
 # Me1ody AI Search · 带来源的 AI 搜索
 
+![Query → Sources → Answer → Citation audit](docs/flow.svg)
+
 输入一个问题，例如「RAG 为什么要先检索再生成？」，页面会逐步展示检索结果和回答。读者可以沿着回答中的引用编号回到来源，核对原文是否支持这个结论。
 
 **体验有两种方式。** 想先了解界面和处理流程，可以按下文开启 Demo，使用预置材料和回答。想查最新资料，需要关闭 Demo，配置 Tavily 和 DeepSeek 的密钥。两种模式都可以从同一个问题开始，比较来源列表和引用。
 
 **技术栈：** FastAPI · Vue · SQLite · RAG · Tavily · DeepSeek
 
-## 系统架构概览
+## 先试一次引用核对
+
+在 [本地 Demo](#docker-compose) 中输入「RAG 是什么，为什么适合 AI 搜索？」。找到回答中的 `[1]`，对照来源卡片，再打开原文。可以从 [预置材料](backend/app/services/demo.py) 了解演示数据如何生成。
+
+| 检查哪一层 | 如何判断 |
+| --- | --- |
+| 引用编号 | 编号是否指向本次返回的来源？若只有两个来源，`[3]` 就越界了。 |
+| 证据内容 | 原文说检索能提供外部上下文，能否据此推出“检索能消除所有幻觉”？这一步需要阅读原文。 |
+| 评测范围 | 对照 [评测输入](backend/evals/demo_cases.json) 和 [样例预测](backend/evals/sample_predictions.json)，区分固定样例得分与实时搜索表现。 |
+
+## 搜索流程
 
 ```mermaid
-flowchart LR
-  U["Vue 搜索界面"] --> A["FastAPI 搜索接口"]
-  A --> B["网页检索 / Demo 来源"]
-  B --> C["来源清洗与去重"]
-  C --> D["向量检索与重排"]
-  D --> E["回答生成与引用审计"]
-  E --> F["流式回答及来源"]
-  E --> H[("SQLite 会话历史")]
-  F --> U
+flowchart TD
+  A[Vue 提问] --> B[FastAPI 搜索接口]
+  B --> C[在线检索或预置资料]
+  C --> D{清洗后有来源吗}
+  D -->|没有| E[返回缺少可靠来源的提示]
+  D -->|有| F[按配置检索片段与重排]
+  F --> G[流式返回回答]
+  G --> H[检查引用编号并返回追问]
+  H --> I[(SQLite 会话记录)]
+  E --> I
 ```
 
-重点是从用户问题到可回溯的引用，而非仅展示模型回答。Demo 使用预置来源和回答。
+[搜索流程源码](backend/app/services/synthesis.py) 中的 `run_search_pipeline` 会依次发出阶段、来源和文本事件。没有可靠来源时会提前结束，避免把缺少证据的结果作为正常回答展示。
 
 ## 一次搜索经过哪些步骤
 
@@ -41,7 +54,6 @@ flowchart LR
 ## 本地开发
 
 首次运行需要 Python 3.11+、Node.js 和 npm。先按下文配置 `backend/.env`，再从仓库根目录分别打开两个 PowerShell 终端。创建虚拟环境和安装依赖的命令只需在首次运行或依赖变更时执行。
-
 
 后端：
 
@@ -109,7 +121,13 @@ npm run build
 
 ## Docker Compose
 
-确认 `backend/.env` 已存在后：
+首次体验只需要 Docker Compose 和 Python 3。下面的命令在仓库根目录运行，用独占创建模式生成本地演示配置。若已有 `backend/.env`，请跳过创建命令，在原文件中确认 `DEMO_MODE=true`，避免意外调用付费接口。
+
+```powershell
+python -c "import secrets; f=open('backend/.env','x',encoding='utf-8'); f.write('DEMO_MODE=true\nSESSION_SECRET='+secrets.token_hex(32)+'\n'); f.close()"
+```
+
+确认配置后启动两个服务。首次构建需要联网下载依赖。
 
 ```powershell
 docker compose up --build
@@ -145,7 +163,6 @@ Compose 会把 SQLite 数据放到 `backend-data` volume，并把 HuggingFace �
 - 前端：Vercel Static Site
 
 部署步骤见：`docs/free_deployment_no_card.md`
-
 
 ## 其他公开项目
 

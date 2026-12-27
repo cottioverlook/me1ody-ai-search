@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 280" width="1120" height="280" role="img" aria-labelledby="title desc">
+<title id="title">Me1ody AI Search</title><desc id="desc">Query to Sources to Answer to Citation audit</desc>
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff" opacity=".14"/></pattern></defs>
+<rect width="1120" height="280" fill="#0b192b" rx="20"/>
+<rect x="640" width="460" height="275" fill="url(#grid)"/>
+<g font-family="Arial, sans-serif" fill="#f3f8ff">
+<text x="52" y="51" font-size="18" letter-spacing="3" fill="#6cf5ce">COTTI   /   01    RETRIEVAL</text>
+<text x="48" y="124" font-size="62" font-weight="700" letter-spacing="-2">Me1ody AI Search</text>
+<text x="1065" y="51" font-size="18" fill="#b7c9dc" text-anchor="end">FastAPI   /   Vue   /   SQLite</text>
+<g fill="none" stroke="#6cf5ce" stroke-width="2"><path d="M754 78 C870 78 855 110 954 110" opacity="1"/><circle cx="748" cy="78" r="4"/><path d="M754 94 C870 94 855 110 954 110" opacity="0.4"/><circle cx="748" cy="94" r="4"/><path d="M754 110 C870 110 855 110 954 110" opacity="1"/><circle cx="748" cy="110" r="4"/><path d="M754 126 C870 126 855 110 954 110" opacity="0.4"/><circle cx="748" cy="126" r="4"/><path d="M754 142 C870 142 855 110 954 110" opacity="1"/><circle cx="748" cy="142" r="4"/><circle cx="977" cy="110" r="22"/><path d="M966 110l8 8 14-16"/></g>
+<path d="M65 190H945" stroke="#55728b" stroke-width="2"/>
+<circle cx="65" cy="190" r="9" stroke="#6cf5ce" stroke-width="3" fill="#0b192b"/><text x="52" y="243" font-size="25" font-weight="600">Query</text>
+<circle cx="357" cy="190" r="9" stroke="#6cf5ce" stroke-width="3" fill="#0b192b"/><text x="344" y="243" font-size="25" font-weight="600">Sources</text>
+<circle cx="649" cy="190" r="9" stroke="#6cf5ce" stroke-width="3" fill="#0b192b"/><text x="636" y="243" font-size="25" font-weight="600">Answer</text>
+<circle cx="941" cy="190" r="9" stroke="#6cf5ce" stroke-width="3" fill="#6cf5ce"/><text x="928" y="243" font-size="25" font-weight="600">Citation audit</text>
+</g></svg>
