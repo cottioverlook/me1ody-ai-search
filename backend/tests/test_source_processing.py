@@ -101,3 +101,19 @@ def test_process_sources_limits_single_domain_dominance():
 
     assert sum(1 for source in processed if "docs.example.org" in source["url"]) == 2
     assert any("python.org" in source["url"] for source in processed)
+
+
+
+def test_best_duplicate_wins_even_when_returned_last():
+    weak = {"url": "https://example.com/a", "content": "same text " * 10, "score": "bad"}
+    best = {**weak, "url": weak["url"] + "?utm_source=test", "score": 0.9}
+    copy = {**weak, "url": "https://other.org/b", "score": None}
+    results = process_sources("text", [weak, copy, best])
+    assert [item["score"] for item in results] == [0.9]
+    assert process_sources("text", [best], limit=0) == []
+
+
+def test_invalid_result_does_not_break_batch():
+    sources = [{"url": url, "content": "example content " * 5}
+               for url in ("https://[bad", "javascript:void(0)", "https://ok.org/")]
+    assert [item["url"] for item in process_sources("", sources)] == ["https://ok.org/"]

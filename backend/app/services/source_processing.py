@@ -1,4 +1,5 @@
 import hashlib
+import math
 import re
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
@@ -46,10 +47,16 @@ def clean_text(text: str) -> str:
 
 def canonicalize_url(url: str) -> str:
     """Remove fragments and tracking parameters for stable source deduplication."""
-    if not url:
+    if not isinstance(url, str) or not url:
         return ""
 
-    parsed = urlparse(url.strip())
+    try:
+        parsed = urlparse(url.strip())
+        if parsed.scheme not in ("http", "https", "") or not parsed.hostname or parsed.username is not None:
+            return ""
+        _ = parsed.port  # Validate malformed and out-of-range ports.
+    except ValueError:
+        return ""
     query_pairs = []
     for key, value in parse_qsl(parsed.query, keep_blank_values=True):
         key_lower = key.lower()
@@ -87,9 +94,8 @@ def _overlap_score(query: str, text: str) -> float:
     return matched / len(terms)
 
 
-def _domain_score(url: str) -> float:
+def _domain_score(url: str, source_type: str) -> float:
     host = urlparse(url).netloc.lower()
-    source_type = classify_source(url)
     if source_type in {"official", "academic"}:
         return 1.0
     if any(hint in host for hint in TRUSTED_DOMAIN_HINTS):
@@ -146,16 +152,28 @@ def _quality_label(score: float) -> str:
 
 def score_source(query: str, source: dict) -> float:
     """Blend search relevance, text richness, title match, and domain signal."""
-    tavily_score = float(source.get("score") or 0)
-    tavily_score = max(0.0, min(tavily_score, 1.0))
     content = clean_text(source.get("content") or source.get("snippet") or "")
+    source_type = classify_source(source.get("url", ""))
+    return _score_cleaned(query, {**source, "content": content}, source_type)
+
+
+def _relevance(source: dict) -> float:
+    try:
+        value = float(source.get("score") or 0)
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+    return max(0.0, min(value, 1.0)) if math.isfinite(value) else 0.0
+
+
+def _score_cleaned(query: str, source: dict, source_type: str) -> float:
+    tavily_score = _relevance(source)
+    content = source["content"]
     title = source.get("title") or ""
 
     length_score = min(len(content) / 800, 1.0)
     title_overlap = _overlap_score(query, title)
     content_overlap = _overlap_score(query, content)
-    source_type = classify_source(source.get("url", ""))
-    domain_score = _domain_score(source.get("url", ""))
+    domain_score = _domain_score(source.get("url", ""), source_type)
     type_bonus = 0.05 if source_type in {"official", "academic", "encyclopedia", "code"} else 0.0
 
     score = (
@@ -170,12 +188,14 @@ def score_source(query: str, source: dict) -> float:
 
 
 def _content_fingerprint(text: str) -> str:
-    normalized = clean_text(text).lower()[:600]
+    normalized = text.lower()[:600]
     return hashlib.md5(normalized.encode()).hexdigest()
 
 
 def process_sources(query: str, sources: list[dict], limit: int = 8) -> list[dict]:
     """Clean, deduplicate, and quality-rank raw search sources."""
+    if limit <= 0:
+        return []
     processed = []
     seen_urls: set[str] = set()
     seen_content: set[str] = set()
@@ -187,34 +207,28 @@ def process_sources(query: str, sources: list[dict], limit: int = 8) -> list[dic
             continue
 
         canonical_url = canonicalize_url(source.get("url", ""))
-        if canonical_url and canonical_url in seen_urls:
-            continue
-
-        fingerprint = _content_fingerprint(content or snippet)
-        if fingerprint in seen_content:
+        if not canonical_url:
             continue
 
         normalized = {
             **source,
-            "url": canonical_url or source.get("url", ""),
+            "url": canonical_url,
             "snippet": snippet[:500],
             "content": content,
         }
         source_type = classify_source(normalized["url"])
-        quality_score = score_source(query, normalized)
+        quality_score = _score_cleaned(query, normalized, source_type)
         normalized["quality_score"] = quality_score
         normalized["quality_label"] = _quality_label(quality_score)
         normalized["source_type"] = source_type
         normalized["source_type_label"] = SOURCE_TYPES[source_type]
 
-        seen_urls.add(normalized["url"])
-        seen_content.add(fingerprint)
         processed.append(normalized)
 
     processed.sort(
         key=lambda item: (
             item.get("quality_score", 0),
-            item.get("score", 0),
+            _relevance(item),
         ),
         reverse=True,
     )
@@ -222,11 +236,17 @@ def process_sources(query: str, sources: list[dict], limit: int = 8) -> list[dic
     diversified = []
     domain_counts: dict[str, int] = {}
     for item in processed:
-        host = urlparse(item.get("url", "")).netloc
+        url = item["url"]
+        fingerprint = _content_fingerprint(item["content"] or item["snippet"])
+        if url in seen_urls or fingerprint in seen_content:
+            continue
+        host = urlparse(url).hostname
         if host and domain_counts.get(host, 0) >= DOMAIN_LIMIT:
             continue
         if host:
             domain_counts[host] = domain_counts.get(host, 0) + 1
+        seen_urls.add(url)
+        seen_content.add(fingerprint)
         diversified.append(item)
         if len(diversified) >= limit:
             break
