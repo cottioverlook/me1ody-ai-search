@@ -17,6 +17,12 @@ app_port: 7860
 
 **技术栈：** FastAPI · Vue · SQLite · RAG · Tavily · DeepSeek
 
+## 本地运行截图
+
+![Demo 回答、引用编号、两条来源和引用审计结果](docs/screenshots/demo-rag.png)
+
+2026-12-28 在 Windows 上用 Chromium 156 实测，前端端口 5173，后端端口 8000。输入「RAG 为什么要先检索再生成？」后截取结果页。这里使用 `DEMO_MODE=true` 和 `EMBEDDING_BACKEND=hash`，来源及回答来自预置材料，页面中的耗时不能用来衡量线上模型性能。
+
 ## 先试一次引用核对
 
 在 [本地 Demo](#docker-compose) 中输入「RAG 是什么，为什么适合 AI 搜索？」。找到回答中的 `[1]`，对照来源卡片，再打开原文。可以从 [预置材料](backend/app/services/demo.py) 了解演示数据如何生成。
