@@ -161,9 +161,9 @@ Compose 会把 SQLite 数据放到 `backend-data` volume，并把 HuggingFace �
 
 部署步骤见：`docs/render_deployment.md`
 
-## 无银行卡上线
+## 可选托管方案（有账号与计费条件）
 
-如果不想使用 Render 绑卡验证，可使用：
+以下组合不保证免绑卡或免费。个人账号新建 Docker Space 需要 PRO 订阅，CPU Basic 无小时费不代表免订阅。只做演示可使用上面的本地 Demo。
 
 - 后端：Hugging Face Spaces Docker
 - 前端：Vercel Static Site

@@ -1,4 +1,4 @@
-# 无银行卡部署方案：Vercel + Hugging Face Spaces
+# 可选部署方案：Vercel + Hugging Face Spaces
 
 ## 部署结构
 
@@ -7,7 +7,7 @@
 - 后端：Hugging Face Spaces Docker，运行 FastAPI。
 - 前端：Vercel，运行 Vue 静态站点。
 
-这样不需要使用 Render 的银行卡验证流程。
+此方案不使用 Render，但不能保证免绑卡。按 2026-12-31 查阅的 [Spaces 创建条件](https://huggingface.co/docs/hub/spaces-overview) 和 [计费说明](https://huggingface.co/docs/hub/billing)，个人新建 Docker Space 需 PRO，个人 PRO 订阅需要信用卡。组织的计划及结算规则另计。静态 Space 无法直接运行本项目的 FastAPI 后端。若不接受订阅或未获付费批准，请停在本地 Demo。
 
 ## 一、部署后端到 Hugging Face Spaces
 
@@ -18,7 +18,7 @@
 3. Space name 建议填写：`me1ody-ai-search-backend`。
 4. SDK 选择：`Docker`。
 5. Visibility 可以先选 `Public`，方便同学访问；不想公开源码可以选 `Private`。
-6. Hardware 选择免费的 CPU。
+6. 如已满足创建条件，CPU Basic 本身不收小时费，仍需考虑订阅成本。
 
 ### 2. 设置 Secrets 和 Variables
 
@@ -135,7 +135,7 @@ Vercel 部署完成后，打开前端地址。
 
 ## 四、注意事项
 
-- Hugging Face 免费 CPU Space 可能会冷启动，第一次打开会慢一些。
+- Hugging Face CPU Basic Space 可能会冷启动，第一次打开会慢一些。
 - 当前数据库使用 SQLite，适合同学短期测试；长期使用建议改成托管 Postgres。
 - 如果真实搜索消耗太快，可以临时把后端 `DEMO_MODE=true`。
 - 如果遇到跨域问题，确认后端变量 `CORS_ORIGINS` 与实际 Vercel 前端地址完全一致；Cookie 会话不支持通配来源。
